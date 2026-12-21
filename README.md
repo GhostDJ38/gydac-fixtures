@@ -5,7 +5,7 @@ The public fixtures page for Great Yarmouth & District Athletic Club athletes an
 - `site/` is the website Cloudflare serves (`index.html` and the club badge).
 - `tools/members_template.html` is the page design; `tools/build_members.py` fills it with fixtures.
 - Fixtures are reviewed in the club's private admin portal in Claude. Only fixtures marked
-  **For members** (including “standard needed” and “by selection”) or **Club entry** appear here, and never the admin's notes.
+  **For members** (including “standard needed” and the “by selection” options) or **Club entry** appear here, and never the admin's notes.
 
 ## Rebuilding
 
