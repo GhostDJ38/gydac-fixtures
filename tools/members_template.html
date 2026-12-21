@@ -65,7 +65,16 @@ a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 <style>
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
 #q{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 8px}
+.chips.sub{padding-left:14px;border-left:3px solid #5b6573;margin:2px 0 8px}
+.chips.sub .chip{min-height:40px;font-size:15px}
+.dd{position:relative;display:inline-flex}
+.menu{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.18);padding:6px;min-width:200px}
+.menu::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.menu button{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-radius:6px;padding:9px 12px;min-height:40px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.menu button:hover,.menu button:focus-visible{background:light-dark(#f1f1ef,#262a2f)}
+.menu em{font-style:normal;color:var(--mut);font-size:14px}
+@media (hover:hover){.dd:hover .menu{display:grid}}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-weight:500}
 .chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chip em{font-style:normal;color:var(--mut);font-size:14px}
@@ -100,6 +109,7 @@ dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;overflow-wrap:anywhere}
   <div class="wrap">
     <div class="tools"><input type="search" id="q" placeholder="Search events, venues, age groups…" aria-label="Search fixtures"></div>
     <div class="chips" id="chips"></div>
+    <div class="chips sub" id="dchips" hidden></div>
     <div id="list"><p class="empty">Loading fixtures…</p></div>
   </div>
 </main>
@@ -140,7 +150,7 @@ if(meta.preview)$('#preview').hidden=false;
 const isPast=f=>{const e=pd(f.endDate)||pd(f.date);return e?e<today():false};
 const closeIn=f=>{const c=pd(f.closingDate);return c?dayDiff(today(),c):null};
 const fx=all.filter(f=>f&&f.title&&!isPast(f));
-const ui={q:'',cat:''};
+const ui={q:'',cat:'',dist:''};
 try{ui.cat=localStorage.getItem('gydac-members-cat')||''}catch(e){}
 if(ui.cat&&!fx.some(f=>(f.category||'Other')===ui.cat))ui.cat='';
 
@@ -159,10 +169,20 @@ function renderSoon(){
   $('#bibs').innerHTML=s.map(f=>{const n=closeIn(f),e=safe(f.entryUrl)||safe(f.infoUrl);return `<article class="bib"><div class="num">${n===0?'Today':n}${n===0?'':`<small>${n===1?'day':'days'} left</small>`}</div><h3>${esc(tc(f.title))}</h3><p>Entries close ${esc(fD(f.closingDate))} · Event ${esc(fD(f.date))}</p>${f.ageGroups?`<p>${esc(f.ageGroups)}</p>`:''}${e?`<a class="btn" href="${esc(e)}" target="_blank" rel="noopener">Enter</a>`:''}</article>`}).join('');
 }
 
-function renderChips(){
-  const items=[{k:'',l:'All'},...CATS.map(c=>({k:c.k,l:c.k,c:c.c}))];
-  $('#chips').innerHTML=items.map(c=>{const n=c.k?fx.filter(f=>(f.category||'Other')===c.k).length:fx.length;if(c.k&&!n)return'';return `<button class="chip" type="button" data-cat="${esc(c.k)}" aria-pressed="${ui.cat===c.k}">${c.k?`<i style="--c:${c.c}"></i>`:''}${esc(c.l)} <em>${n}</em></button>`}).join('');
+const DIST=[['5k','5K',/\b5\s?km?\b|\b5000\s?m\b/i],['10k','10K',/\b10\s?km?\b/i],['5mile','5 mile',/\b5[\s-]?mi(le)?s?\b|\bfive[\s-]?mile/i],['10mile','10 mile',/\b10[\s-]?mi(le)?s?\b|\bten\b/i],['half','Half marathon',/half[\s-]?marathon|\bhalf\b/i],['20mile','20 mile',/\b20[\s-]?mi(le)?s?\b/i],['marathon','Marathon',null],['ultra','Ultra',/ultra/i]];
+const distOf=f=>{const t=`${f.title||''} ${f.events||''}`;const o=DIST.filter(([k,,re])=>k==='marathon'?/marathon/i.test(t.replace(/half[\s-]?marathon/ig,'')):re.test(t)).map(d=>d[0]);return o.length?o:['other']};
+const DLAB=k=>(DIST.find(d=>d[0]===k)||[k,'Other distances'])[1];
+const distOk=f=>ui.cat!=='Road'||!ui.dist||distOf(f).includes(ui.dist);
+function chipsHtml(base){
+  const all=[{k:'',c:'transparent',l:'All'},...CATS.map(c=>({...c,l:c.k}))];
+  const road=base.filter(f=>f.category==='Road');
+  const items=[...DIST.map(d=>d[0]),'other'].map(k=>[k,road.filter(f=>distOf(f).includes(k)).length]).filter(([k,m])=>m||ui.dist===k);
+  const chip=(c,n)=>`<button class="chip" type="button" data-cat="${esc(c.k)}" aria-pressed="${ui.cat===c.k}">${c.k?`<i style="--c:${c.c}"></i>`:''}${esc(c.l)} <em>${n}</em>${c.k==='Road'?'<span aria-hidden="true">▾</span>':''}</button>`;
+  $('#chips').innerHTML=all.map(c=>{const n=c.k?base.filter(f=>(f.category||'Other')===c.k).length:base.length;if(c.k&&!n&&ui.cat!==c.k)return'';if(c.k!=='Road')return chip(c,n);return `<span class="dd">${chip(c,n)}<span class="menu" role="menu" aria-label="Road distances">${[['','All distances',road.length],...items.map(([k,m])=>[k,DLAB(k),m])].map(([k,l,m])=>`<button type="button" role="menuitem" data-dist="${k}">${esc(l)} <em>${m}</em></button>`).join('')}</span></span>`}).join('');
+  const dc=$('#dchips');dc.hidden=ui.cat!=='Road';
+  if(ui.cat==='Road')dc.innerHTML=[['','All distances',road.length],...items.map(([k,m])=>[k,DLAB(k),m])].map(([k,l,m])=>`<button class="chip" type="button" data-dist="${k}" aria-pressed="${(ui.dist||'')===k}">${esc(l)} <em>${m}</em></button>`).join('');
 }
+function renderChips(){chipsHtml(fx)}
 
 const kv=(k,v)=>v?`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`:'';
 function row(f,i){
@@ -180,14 +200,16 @@ function row(f,i){
 let shown=[];
 function renderList(){
   const q=ui.q.trim().toLowerCase();
-  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
+  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&distOk(f)&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
   if(!shown.length){$('#list').innerHTML=fx.length?'<p class="empty">No fixtures match your search.</p>':'<p class="empty">No fixtures are listed at the moment. Check back soon.</p>';return}
   let html='',cur=null,n=0;
   shown.forEach((f,i)=>{const d=pd(f.date),m=d?fmt(d,{month:'long',year:'numeric'}):'Date to Be Confirmed';if(m!==cur){cur=m;const c=shown.filter(x=>{const y=pd(x.date);return (y?fmt(y,{month:'long',year:'numeric'}):'Date to Be Confirmed')===m}).length;html+=`<h2 class="mo">${esc(m)} <span>${c}</span></h2>`}html+=row(f,i)});
   $('#list').innerHTML=html;
 }
 
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;ui.cat=b.dataset.cat;try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList()});
+const pickDist=e=>{const d=e.target.closest('[data-dist]');if(d){ui.cat='Road';ui.dist=d.dataset.dist;try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList();if(document.activeElement)document.activeElement.blur();return true}return false};
+$('#chips').addEventListener('click',e=>{if(pickDist(e))return;const b=e.target.closest('[data-cat]');if(!b)return;ui.cat=b.dataset.cat;ui.dist='';try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList()});
+$('#dchips').addEventListener('click',pickDist);
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value;renderList()},150)});
 let dl=null;try{const u=self.claude&&self.claude.use;if(u)self.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;const f=shown[+b.dataset.cal];if(!f)return;const name=String(tc(f.title)).replace(/[^A-Za-z0-9 ]+/g,'').trim().replace(/\s+/g,'-')+'.ics',text=ics(f);if(dl){dl.save({filename:name,data:text}).catch(()=>{});return}const blob=new Blob([text],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
