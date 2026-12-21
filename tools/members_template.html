@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GYDAC Fixtures</title>
+<meta name="claude:search" content="Upcoming athletics fixtures for Great Yarmouth &amp; District Athletic Club members and parents: track and field, cross country, road, trail, Sportshall and Funetics events with dates, venues, age groups, entry links and closing dates. Styled in the club's yellow, green and charcoal with the club badge, with yellow race-bib cards for entries closing soon and a month-by-month list you can filter by type.">
+<meta name="description" content="Upcoming races and competitions for GYDAC athletes, with entry links and closing dates.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--yel:#f1ed3b;--grn:#59b644;--char:#222728;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16191d,#eceef0);--mut:light-dark(#5a6068,#a2a9b1);--line:light-dark(#e2e3e5,#2c3035);--card:light-dark(#ffffff,#1a1d21);--hot:light-dark(#c23b2b,#ff7a66);--warn:light-dark(#9a5600,#ffb547);--focus:#2f6fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Righteous,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h3{font-family:Barlow,system-ui,sans-serif;line-height:1.2;margin:0}
+a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--yel);border-color:#c9c51c;color:#222728}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--char);color:#fff}
+.brand{display:flex;align-items:center;gap:clamp(12px,2vw,20px)}
+.brand img{width:clamp(64px,11vw,100px);height:auto;flex:none}
+.top h1{font-size:clamp(36px,6vw,52px);color:var(--yel)}
+.top p{margin:.4em 0 0;opacity:.92}
+.preview{background:var(--yel);color:#222728;font-weight:600;text-align:center;padding:8px 16px}
+</style>
+<div class="preview" id="preview" hidden>Preview: this shows every fixture found so far. The live page will only show the ones approved for members.</div>
+<header class="band top">
+  <div class="wrap brand">
+    <img src="logo.png" alt="Great Yarmouth & District Athletic Club badge" width="100" height="100">
+    <div><h1>GYDAC Fixtures</h1><p>Upcoming races and competitions for GYDAC athletes · Updated __UPDATED__</p></div>
+  </div>
+</header>
+
+<style>
+#soon{background:light-dark(#e4f2dd,#14200f)}
+#soon h2{font-size:28px;margin-bottom:12px}
+.bibs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px}
+.bib{flex:0 0 min(270px,80vw);scroll-snap-align:start;color:#222728;border-radius:10px;padding:18px 20px;box-shadow:0 1px 0 rgb(0 0 0/.08),0 6px 18px rgb(0 0 0/.12);background:radial-gradient(circle at 12px 12px,rgb(34 39 40/.35) 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,rgb(34 39 40/.35) 4px,transparent 5px),radial-gradient(circle at 12px calc(100% - 12px),rgb(34 39 40/.35) 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),rgb(34 39 40/.35) 4px,transparent 5px),var(--yel);display:flex;flex-direction:column;gap:6px}
+.bib .num{font-size:58px}
+.bib .num small{font:600 20px Barlow,sans-serif;margin-left:6px}
+.bib h3{font-size:21px;font-weight:700}
+.bib p{margin:0;font-size:14px;color:#3a3f40}
+.bib .btn{margin-top:auto;align-self:start;background:#222728;border-color:#222728;color:var(--yel)}
+</style>
+<section id="soon" class="band" hidden>
+  <div class="wrap">
+    <h2>Entries Closing Soon</h2>
+    <div class="bibs" id="bibs"></div>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+#q{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-weight:500}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip em{font-style:normal;color:var(--mut);font-size:14px}
+.chip[aria-pressed=true]{background:light-dark(#222728,#f1ed3b);color:light-dark(#f1ed3b,#222728);border-color:transparent}
+.chip[aria-pressed=true] em{color:inherit;opacity:.75}
+.mo{font-size:26px;margin:26px 0 4px;display:flex;align-items:baseline;gap:10px;border-top:4px solid var(--grn);padding-top:10px}
+.mo span{font:500 15px Barlow,sans-serif;color:var(--mut)}
+.fx{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.fx .d{text-align:center;padding-top:2px}
+.fx .d b{display:block;font:400 32px/1 Righteous,"Arial Rounded MT Bold",sans-serif}
+.fx .d span{font-size:13px;color:var(--mut)}
+.fx h3{font-size:20px;font-weight:700}
+.meta{margin:3px 0 6px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0;font-size:14px;align-items:center}
+.cat{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.cat::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.lv{border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.cl{font-weight:600}.cl.hot{color:var(--hot)}.cl.warn{color:var(--warn)}.cl.gone{color:var(--mut);text-decoration:line-through}
+.es{color:var(--mut)}
+.ce{background:var(--grn);color:#10200a;border-radius:4px;padding:0 6px;font-weight:700}
+.fx .a{display:flex;gap:8px;align-items:start;flex-wrap:wrap;justify-content:end}
+.fx details{grid-column:2/-1}
+.fx summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0;font-size:15px}
+dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;overflow-wrap:anywhere}
+.empty{padding:36px 0;color:var(--mut);font-size:17px}
+@media(max-width:720px){.fx{grid-template-columns:48px minmax(0,1fr)}.fx .a{grid-column:2;justify-content:start}.fx details{grid-column:1/-1}dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dt{margin-top:6px}}
+</style>
+<main class="band">
+  <div class="wrap">
+    <div class="tools"><input type="search" id="q" placeholder="Search events, venues, age groups…" aria-label="Search fixtures"></div>
+    <div class="chips" id="chips"></div>
+    <div id="list"><p class="empty">Loading fixtures…</p></div>
+  </div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:15px}
+footer p{margin:0 0 6px;max-width:70ch}
+</style>
+<footer class="band">
+  <div class="wrap">
+    <p>Details come from the organisers' websites and can change. Always check the organiser's page before you enter.</p>
+    <p>Updated __UPDATED__.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="fx-data">__DATA__</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>typeof u==='string'&&/^https:\/\/\S+$/i.test(u.trim())?u.trim():'';
+const CATS=[{k:'Track & Field',c:'#d2452f'},{k:'Cross Country',c:'#3f8a3a'},{k:'Road',c:'#5b6573'},{k:'Trail',c:'#9a6634'},{k:'Sportshall',c:'#2f6fd6'},{k:'Funetics / FMC',c:'#e08a00'},{k:'Other',c:'#8a8a8a'}];
+const catC=k=>(CATS.find(c=>c.k===k)||CATS[CATS.length-1]).c;
+const MINOR=new Set(['a','an','and','as','at','but','by','for','if','in','incl','incl.','nor','of','on','or','per','the','to','vs','via','with']);
+const tc=s=>{let start=true;return String(s??'').split(/(\s+)/).map(t=>{if(!t||/^\s+$/.test(t))return t;const out=/[A-Z]/.test(t)?t:t.split('-').map((p,j)=>{const bare=p.replace(/^[^a-z0-9]+/,'').replace(/[^a-z0-9.']+$/,'');if(!(start&&j===0)&&MINOR.has(bare))return p;return p.replace(/^([^a-z0-9]*)([a-z])/,(m,a,b)=>a+b.toUpperCase())}).join('-');start=/^[–—-]$/.test(t)||/:$/.test(t);return out}).join('')};
+const pd=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}/.test(s))return null;const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const dayDiff=(a,b)=>Math.round((b-a)/864e5);
+const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
+const fD=s=>{const d=pd(s);return d?fmt(d,{weekday:'short',day:'numeric',month:'short'}):''};
+const fDY=s=>{const d=pd(s);return d?fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'}):''};
+const SOON=14;
+
+let all=[],meta={};
+try{const raw=JSON.parse($('#fx-data').textContent);all=Array.isArray(raw.fixtures)?raw.fixtures:[];meta=raw}catch(e){all=[]}
+if(meta.preview)$('#preview').hidden=false;
+const isPast=f=>{const e=pd(f.endDate)||pd(f.date);return e?e<today():false};
+const closeIn=f=>{const c=pd(f.closingDate);return c?dayDiff(today(),c):null};
+const fx=all.filter(f=>f&&f.title&&!isPast(f));
+const ui={q:'',cat:''};
+try{ui.cat=localStorage.getItem('gydac-members-cat')||''}catch(e){}
+if(ui.cat&&!fx.some(f=>(f.category||'Other')===ui.cat))ui.cat='';
+
+function ics(f){
+  const d=pd(f.date);if(!d)return'';
+  const e=pd(f.endDate)||d,nx=new Date(e.getFullYear(),e.getMonth(),e.getDate()+1);
+  const ymd=x=>`${x.getFullYear()}${String(x.getMonth()+1).padStart(2,'0')}${String(x.getDate()).padStart(2,'0')}`;
+  const t=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const desc=[f.time&&'Time: '+f.time,f.ageGroups&&'Ages: '+f.ageGroups,f.closingDate&&'Entries close: '+fDY(f.closingDate),safe(f.entryUrl)&&'Enter: '+safe(f.entryUrl),safe(f.infoUrl)&&'Info: '+safe(f.infoUrl)].filter(Boolean).join('\n');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GYDAC//Fixtures//EN','BEGIN:VEVENT',`UID:${(f.date||'')+'-'+String(f.title).toLowerCase().replace(/[^a-z0-9]+/g,'-')}@gydac-fixtures`,`DTSTAMP:${ymd(today())}T000000Z`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(nx)}`,`SUMMARY:${t(tc(f.title))}`,f.venue?`LOCATION:${t(f.venue)}`:'',`DESCRIPTION:${t(desc)}`,'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+}
+
+function renderSoon(){
+  const s=fx.filter(f=>{const n=closeIn(f);return n!==null&&n>=0&&n<=SOON}).sort((a,b)=>closeIn(a)-closeIn(b));
+  $('#soon').hidden=!s.length;
+  $('#bibs').innerHTML=s.map(f=>{const n=closeIn(f),e=safe(f.entryUrl)||safe(f.infoUrl);return `<article class="bib"><div class="num">${n===0?'Today':n}${n===0?'':`<small>${n===1?'day':'days'} left</small>`}</div><h3>${esc(tc(f.title))}</h3><p>Entries close ${esc(fD(f.closingDate))} · Event ${esc(fD(f.date))}</p>${f.ageGroups?`<p>${esc(f.ageGroups)}</p>`:''}${e?`<a class="btn" href="${esc(e)}" target="_blank" rel="noopener">Enter</a>`:''}</article>`}).join('');
+}
+
+function renderChips(){
+  const items=[{k:'',l:'All'},...CATS.map(c=>({k:c.k,l:c.k,c:c.c}))];
+  $('#chips').innerHTML=items.map(c=>{const n=c.k?fx.filter(f=>(f.category||'Other')===c.k).length:fx.length;if(c.k&&!n)return'';return `<button class="chip" type="button" data-cat="${esc(c.k)}" aria-pressed="${ui.cat===c.k}">${c.k?`<i style="--c:${c.c}"></i>`:''}${esc(c.l)} <em>${n}</em></button>`}).join('');
+}
+
+const kv=(k,v)=>v?`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`:'';
+function row(f,i){
+  const d=pd(f.date),n=closeIn(f),ent=safe(f.entryUrl),inf=safe(f.infoUrl);
+  let cl='';
+  if(n!==null)cl=n<0?`<span class="cl gone">Entries closed ${esc(fD(f.closingDate))}</span>`:`<span class="cl ${n<=7?'hot':n<=SOON?'warn':''}">Entries close ${esc(fD(f.closingDate))} · ${n===0?'today':n===1?'tomorrow':n+' days'}</span>`;
+  if(f.entryStatus&&(n===null||n<0))cl+=`<span class="es">${esc(f.entryStatus)}</span>`;
+  const where=[f.endDate&&f.endDate!==f.date?'to '+fD(f.endDate):'',f.venue,f.time,f.ageGroups].filter(Boolean).map(esc).join(' · ');
+  return `<article class="fx"><div class="d">${d?`<b>${d.getDate()}</b><span>${esc(fmt(d,{weekday:'short'}))} ${esc(fmt(d,{month:'short'}))}</span>`:'<b>?</b><span>Date tbc</span>'}</div>
+<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.clubEntry?'<span class="ce">Club entry</span>':''}</p></div>
+<div class="a">${ent?`<a class="btn pri" href="${esc(ent)}" target="_blank" rel="noopener">Enter</a>`:''}${inf&&inf!==ent?`<a class="btn" href="${esc(inf)}" target="_blank" rel="noopener">Info</a>`:''}</div>
+<details><summary>Details</summary><dl class="kv">${f.clubEntry?kv('Club entry','The club is organising entries for this event.'):''}${kv('Events / distances',f.events)}${kv('Fees',f.fees)}${kv('Entry status',f.entryStatus)}${kv('Entries close',f.closingDate&&fDY(f.closingDate))}${kv('Notes',f.notes)}</dl>${d?`<button class="btn" type="button" data-cal="${i}">Add to calendar</button>`:''}</details></article>`;
+}
+
+let shown=[];
+function renderList(){
+  const q=ui.q.trim().toLowerCase();
+  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
+  if(!shown.length){$('#list').innerHTML=fx.length?'<p class="empty">No fixtures match your search.</p>':'<p class="empty">No fixtures are listed at the moment. Check back soon.</p>';return}
+  let html='',cur=null,n=0;
+  shown.forEach((f,i)=>{const d=pd(f.date),m=d?fmt(d,{month:'long',year:'numeric'}):'Date to Be Confirmed';if(m!==cur){cur=m;const c=shown.filter(x=>{const y=pd(x.date);return (y?fmt(y,{month:'long',year:'numeric'}):'Date to Be Confirmed')===m}).length;html+=`<h2 class="mo">${esc(m)} <span>${c}</span></h2>`}html+=row(f,i)});
+  $('#list').innerHTML=html;
+}
+
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;ui.cat=b.dataset.cat;try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList()});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value;renderList()},150)});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;const f=shown[+b.dataset.cal];if(!f)return;const blob=new Blob([ics(f)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(tc(f.title)).replace(/[^A-Za-z0-9 ]+/g,'').trim().replace(/\s+/g,'-')+'.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+addEventListener('claude:export',e=>e.detail.setRows('#list',shown.map(f=>({Date:f.date||'',Event:tc(f.title),Type:f.category||'',Venue:f.venue||'',Ages:f.ageGroups||'','Entries close':f.closingDate||'','Entry link':f.entryUrl||'','Info link':f.infoUrl||''}))));
+
+renderSoon();renderChips();renderList();
+}
+</script>
+</body>
+</html>

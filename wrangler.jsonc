@@ -1,0 +1,6 @@
+{
+  // Cloudflare: serve the static members' page from ./site
+  "name": "gydac-fixtures",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
