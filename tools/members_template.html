@@ -169,14 +169,15 @@ function renderSoon(){
   $('#bibs').innerHTML=s.map(f=>{const n=closeIn(f),e=safe(f.entryUrl)||safe(f.infoUrl);return `<article class="bib"><div class="num">${n===0?'Today':n}${n===0?'':`<small>${n===1?'day':'days'} left</small>`}</div><h3>${esc(tc(f.title))}</h3><p>Entries close ${esc(fD(f.closingDate))} · Event ${esc(fD(f.date))}</p>${f.ageGroups?`<p>${esc(f.ageGroups)}</p>`:''}${e?`<a class="btn" href="${esc(e)}" target="_blank" rel="noopener">Enter</a>`:''}</article>`}).join('');
 }
 
-const DIST=[['5k','5K',/\b5\s?km?\b|\b5000\s?m\b/i],['10k','10K',/\b10\s?km?\b/i],['5mile','5 mile',/\b5[\s-]?mi(le)?s?\b|\bfive[\s-]?mile/i],['10mile','10 mile',/\b10[\s-]?mi(le)?s?\b|\bten\b/i],['half','Half marathon',/half[\s-]?marathon|\bhalf\b/i],['20mile','20 mile',/\b20[\s-]?mi(le)?s?\b/i],['marathon','Marathon',null],['ultra','Ultra',/ultra/i]];
-const distOf=f=>{const t=`${f.title||''} ${f.events||''}`;const o=DIST.filter(([k,,re])=>k==='marathon'?/marathon/i.test(t.replace(/half[\s-]?marathon/ig,'')):re.test(t)).map(d=>d[0]);return o.length?o:['other']};
+const DIST=[['5k','5K',/\b5\s?km?\b|\b5000\s?m\b/i],['10k','10K',/\b10\s?km?\b/i],['5mile','5 mile',/\b5[\s-]?mi(le)?s?\b|\bfive[\s-]?mile/i],['10mile','10 mile',/\b10[\s-]?mi(le)?s?\b|\bten\b/i],['20mile','20 mile',/\b20[\s-]?mi(le)?s?\b/i],['half','Half marathon',/half[\s-]?marathon|\bhalf\b/i],['marathon','Marathon',null],['ultra','Ultra',/ultra/i]];
+const distOf=f=>{const t=`${f.title||''} ${f.events||''}`;const o=DIST.filter(([k,,re])=>k==='marathon'?/marathon/i.test(t.replace(/half[\s-]?marathon/ig,'')):re.test(t)).map(d=>d[0]);return o};
 const DLAB=k=>(DIST.find(d=>d[0]===k)||[k,'Other distances'])[1];
 const distOk=f=>ui.cat!=='Road'||!ui.dist||distOf(f).includes(ui.dist);
+if(ui.dist&&!DIST.some(d=>d[0]===ui.dist))ui.dist='';
 function chipsHtml(base){
   const all=[{k:'',c:'transparent',l:'All'},...CATS.map(c=>({...c,l:c.k}))];
   const road=base.filter(f=>f.category==='Road');
-  const items=[...DIST.map(d=>d[0]),'other'].map(k=>[k,road.filter(f=>distOf(f).includes(k)).length]).filter(([k,m])=>m||ui.dist===k);
+  const items=DIST.map(d=>[d[0],road.filter(f=>distOf(f).includes(d[0])).length]);
   const chip=(c,n)=>`<button class="chip" type="button" data-cat="${esc(c.k)}" aria-pressed="${ui.cat===c.k}">${c.k?`<i style="--c:${c.c}"></i>`:''}${esc(c.l)} <em>${n}</em>${c.k==='Road'?'<span aria-hidden="true">▾</span>':''}</button>`;
   $('#chips').innerHTML=all.map(c=>{const n=c.k?base.filter(f=>(f.category||'Other')===c.k).length:base.length;if(c.k&&!n&&ui.cat!==c.k)return'';if(c.k!=='Road')return chip(c,n);return `<span class="dd">${chip(c,n)}<span class="menu" role="menu" aria-label="Road distances">${[['','All distances',road.length],...items.map(([k,m])=>[k,DLAB(k),m])].map(([k,l,m])=>`<button type="button" role="menuitem" data-dist="${k}">${esc(l)} <em>${m}</em></button>`).join('')}</span></span>`}).join('');
   const dc=$('#dchips');dc.hidden=ui.cat!=='Road';
