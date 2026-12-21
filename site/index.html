@@ -40,7 +40,7 @@ a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 <header class="band top">
   <div class="wrap brand">
     <img src="logo.png" alt="Great Yarmouth & District Athletic Club badge" width="100" height="100">
-    <div><h1>GYDAC Fixtures</h1><p>Upcoming races and competitions for GYDAC athletes · Updated Mon 21 Dec 2026, 10:17</p></div>
+    <div><h1>GYDAC Fixtures</h1><p>Upcoming races and competitions for GYDAC athletes · Updated Mon 21 Dec 2026, 10:36</p></div>
   </div>
 </header>
 
@@ -86,6 +86,7 @@ a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 .cl{font-weight:600}.cl.hot{color:var(--hot)}.cl.warn{color:var(--warn)}.cl.gone{color:var(--mut);text-decoration:line-through}
 .es{color:var(--mut)}
 .ce{background:var(--grn);color:#10200a;border-radius:4px;padding:0 6px;font-weight:700}
+.qs{border:2px solid var(--warn);color:var(--warn);border-radius:4px;padding:0 6px;font-weight:700}
 .fx .a{display:flex;gap:8px;align-items:start;flex-wrap:wrap;justify-content:end}
 .fx details{grid-column:2/-1}
 .fx summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
@@ -109,11 +110,11 @@ footer p{margin:0 0 6px;max-width:70ch}
 <footer class="band">
   <div class="wrap">
     <p>Details come from the organisers' websites and can change. Always check the organiser's page before you enter.</p>
-    <p>Updated Mon 21 Dec 2026, 10:17.</p>
+    <p>Updated Mon 21 Dec 2026, 10:36.</p>
   </div>
 </footer>
 
-<script type="application/json" id="fx-data">{"generated": "2026-12-21T10:17+00:00", "preview": false, "fixtures": []}</script>
+<script type="application/json" id="fx-data">{"generated": "2026-12-21T10:36+00:00", "preview": false, "fixtures": []}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -169,9 +170,9 @@ function row(f,i){
   if(f.entryStatus&&(n===null||n<0))cl+=`<span class="es">${esc(f.entryStatus)}</span>`;
   const where=[f.endDate&&f.endDate!==f.date?'to '+fD(f.endDate):'',f.venue,f.time,f.ageGroups].filter(Boolean).map(esc).join(' · ');
   return `<article class="fx"><div class="d">${d?`<b>${d.getDate()}</b><span>${esc(fmt(d,{weekday:'short'}))} ${esc(fmt(d,{month:'short'}))}</span>`:'<b>?</b><span>Date tbc</span>'}</div>
-<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.clubEntry?'<span class="ce">Club entry</span>':''}</p></div>
+<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.standard?'<span class="qs">Qualifying standard</span>':''}${f.clubEntry?'<span class="ce">Club entry</span>':''}</p></div>
 <div class="a">${ent?`<a class="btn pri" href="${esc(ent)}" target="_blank" rel="noopener">Enter</a>`:''}${inf&&inf!==ent?`<a class="btn" href="${esc(inf)}" target="_blank" rel="noopener">Info</a>`:''}</div>
-<details><summary>Details</summary><dl class="kv">${f.clubEntry?kv('Club entry','The club is organising entries for this event.'):''}${kv('Events / distances',f.events)}${kv('Fees',f.fees)}${kv('Entry status',f.entryStatus)}${kv('Entries close',f.closingDate&&fDY(f.closingDate))}${kv('Notes',f.notes)}</dl>${d?`<button class="btn" type="button" data-cal="${i}">Add to calendar</button>`:''}</details></article>`;
+<details><summary>Details</summary><dl class="kv">${f.standard?kv('Qualifying standard','Athletes need to have met the entry standard for their event. Check the standards on the organiser\'s page before entering.'):''}${f.clubEntry?kv('Club entry','The club is organising entries for this event.'):''}${kv('Events / distances',f.events)}${kv('Fees',f.fees)}${kv('Entry status',f.entryStatus)}${kv('Entries close',f.closingDate&&fDY(f.closingDate))}${kv('Notes',f.notes)}</dl>${d?`<button class="btn" type="button" data-cal="${i}">Add to calendar</button>`:''}</details></article>`;
 }
 
 let shown=[];
