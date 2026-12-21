@@ -57,6 +57,8 @@ def main():
         if end and end < today:
             continue
         item = {k: str(f[k]).strip() for k in PUBLIC if isinstance(f.get(k), str) and f[k].strip()}
+        if isinstance(f.get("groups"), list):
+            item["groups"] = [str(g) for g in f["groups"]]
         if not item.get("title"):
             continue
         if status == "entry":

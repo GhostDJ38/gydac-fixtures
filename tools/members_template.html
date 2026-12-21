@@ -80,6 +80,13 @@ a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 .chip em{font-style:normal;color:var(--mut);font-size:14px}
 .chip[aria-pressed=true]{background:light-dark(#222728,#f1ed3b);color:light-dark(#f1ed3b,#222728);border-color:transparent}
 .chip[aria-pressed=true] em{color:inherit;opacity:.75}
+.grp{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:13px;color:var(--mut)}
+.g{display:inline-flex;gap:5px;align-items:center}
+.g::before{content:"";width:8px;height:8px;border-radius:50%;border:2.5px solid var(--c)}
+.gchips{align-items:center}
+.gchips>span{color:var(--mut);font-size:14px;margin-right:4px}
+.gchips .chip i{background:none;border:2.5px solid var(--c);width:12px;height:12px}
+.gdesc{margin:-2px 0 10px;color:var(--mut);font-size:15px}
 .mo{font-size:26px;margin:26px 0 4px;display:flex;align-items:baseline;gap:10px;border-top:4px solid var(--grn);padding-top:10px}
 .mo span{font:500 15px Barlow,sans-serif;color:var(--mut)}
 .fx{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -108,6 +115,8 @@ dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;overflow-wrap:anywhere}
 <main class="band">
   <div class="wrap">
     <div class="tools"><input type="search" id="q" placeholder="Search events, venues, age groups…" aria-label="Search fixtures"></div>
+    <div class="chips gchips" id="gchips"></div>
+    <p class="gdesc" id="gdesc" hidden></p>
     <div class="chips" id="chips"></div>
     <div class="chips sub" id="dchips" hidden></div>
     <div id="list"><p class="empty">Loading fixtures…</p></div>
@@ -150,7 +159,7 @@ if(meta.preview)$('#preview').hidden=false;
 const isPast=f=>{const e=pd(f.endDate)||pd(f.date);return e?e<today():false};
 const closeIn=f=>{const c=pd(f.closingDate);return c?dayDiff(today(),c):null};
 const fx=all.filter(f=>f&&f.title&&!isPast(f));
-const ui={q:'',cat:'',dist:''};
+const ui={q:'',cat:'',dist:'',grp:''};
 try{ui.cat=localStorage.getItem('gydac-members-cat')||''}catch(e){}
 if(ui.cat&&!fx.some(f=>(f.category||'Other')===ui.cat))ui.cat='';
 
@@ -183,8 +192,34 @@ function chipsHtml(base){
   const dc=$('#dchips');dc.hidden=ui.cat!=='Road';
   if(ui.cat==='Road')dc.innerHTML=[['','All distances',road.length],...items.map(([k,m])=>[k,DLAB(k),m])].map(([k,l,m])=>`<button class="chip" type="button" data-dist="${k}" aria-pressed="${(ui.dist||'')===k}">${esc(l)} <em>${m}</em></button>`).join('');
 }
-function renderChips(){chipsHtml(fx)}
+function renderChips(){chipsHtml(fx.filter(f=>!ui.grp||groupsOf(f).includes(ui.grp)))}
 
+const GROUPS=[['u12','U10 & U12','#e08a00','All events suitable under UKA guidelines for U10 and U12 athletes'],['sprints','Sprints','#d2452f','60m, 100m, 200m and 400m'],['jumps','Jumps','#2f6fd6','High jump, long jump and triple jump'],['hurdles','Hurdles','#8e44ad','Hurdles events'],['middle','Middle Distance','#3f8a3a','800m to 5000m, including cross country'],['road','Road & Trail','#5b6573','5000m and upwards, on road or trail'],['throws','Throws','#9a6634','Hammer, shot, javelin and discus']];
+const TF5=['sprints','jumps','hurdles','middle','throws'];
+function groupsOf(f){
+  if(Array.isArray(f.groups))return f.groups;
+  const cat=f.category||'',t=`${f.title||''} ${f.events||''}`.toLowerCase(),a=`${f.ageGroups||''} ${t}`.toLowerCase(),g=new Set();
+  if(cat==='Funetics / FMC'||/\bu1[0-2]\b|under[\s-]?1[0-2]\b|years? 3\b|years? 4\b|years? 5\b|years? 6\b|funetics|\bfmc\b|quad ?kids/.test(a))g.add('u12');
+  if(cat!=='Funetics / FMC'){
+    if(cat==='Cross Country'||/cross[\s-]?country|\bxc\b/.test(t))g.add('middle');
+    if(cat==='Road'||cat==='Trail')g.add('road');
+    if(cat==='Track & Field'||cat==='Sportshall'||(cat==='Masters'&&!g.has('middle'))){
+      const spec={sprints:/\b(60|100|200|400)\s?m\b|sprint|relay|\b[24] lap/,jumps:/jump|\bhj\b|\blj\b|\btj\b|vault|bounce/,hurdles:/hurdle/,middle:/\b(800|1500|3000|5000)\s?m\b|\bmile\b|steeple|6 lap/,road:/\b(5000|10000|10,000)\s?m\b/,throws:/throw|\bshot\b|discus|hammer|javelin|weight|chest push/};
+      if(/pentathlon|heptathlon|decathlon|combined|open events/.test(t)&&!/^[^,]*throws pentathlon[^,]*$/.test(t))TF5.forEach(k=>g.add(k));
+      const hit=Object.entries(spec).filter(([,re])=>re.test(t)).map(([k])=>k);
+      hit.forEach(k=>g.add(k));
+      if(!hit.length&&![...g].some(k=>TF5.includes(k)))TF5.forEach(k=>g.add(k));
+    }
+  }
+  return GROUPS.map(x=>x[0]).filter(k=>g.has(k));
+}
+const gInfo=k=>GROUPS.find(x=>x[0]===k);
+const groupTags=f=>{const gs=groupsOf(f);return gs.length?`<p class="grp">${gs.map(k=>{const x=gInfo(k);return x?`<span class="g" style="--c:${x[2]}" title="${esc(x[1]+': '+x[3])}">${esc(x[1])}</span>`:''}).join('')}</p>`:''};
+function renderGroups(){
+  const items=GROUPS.map(([k,l,c,d])=>({k,l,c,d,n:fx.filter(f=>groupsOf(f).includes(k)).length})).filter(x=>x.n||ui.grp===x.k);
+  $('#gchips').innerHTML='<span>Training group:</span>'+[{k:'',l:'All groups',n:fx.length}].concat(items).map(x=>`<button class="chip" type="button" data-grp="${esc(x.k)}" aria-pressed="${ui.grp===x.k}"${x.d?` title="${esc(x.d)}"`:''}>${x.c?`<i style="--c:${x.c}"></i>`:''}${esc(x.l)} <em>${x.n}</em></button>`).join('');
+  const s=gInfo(ui.grp);$('#gdesc').hidden=!s;if(s)$('#gdesc').textContent=`${s[1]}: ${s[3]}. Not sure which events suit you? Ask your coach.`;
+}
 const kv=(k,v)=>v?`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`:'';
 function row(f,i){
   const d=pd(f.date),n=closeIn(f),ent=safe(f.entryUrl),inf=safe(f.infoUrl);
@@ -193,7 +228,7 @@ function row(f,i){
   if(f.entryStatus&&(n===null||n<0))cl+=`<span class="es">${esc(f.entryStatus)}</span>`;
   const where=[f.endDate&&f.endDate!==f.date?'to '+fD(f.endDate):'',f.venue,f.time,f.ageGroups].filter(Boolean).map(esc).join(' · ');
   return `<article class="fx"><div class="d">${d?`<b>${d.getDate()}</b><span>${esc(fmt(d,{weekday:'short'}))} ${esc(fmt(d,{month:'short'}))}</span>`:'<b>?</b><span>Date tbc</span>'}</div>
-<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.selection?`<span class="sel">${esc((SEL[f.selection]||SEL.any)[0])}</span>`:''}${f.standard?'<span class="qs">Qualifying standard</span>':''}${f.clubEntry?'<span class="ce">Club entry</span>':''}</p></div>
+<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.selection?`<span class="sel">${esc((SEL[f.selection]||SEL.any)[0])}</span>`:''}${f.standard?'<span class="qs">Qualifying standard</span>':''}${f.clubEntry?'<span class="ce">Club entry</span>':''}</p>${groupTags(f)}</div>
 <div class="a">${ent?`<a class="btn pri" href="${esc(ent)}" target="_blank" rel="noopener">Enter</a>`:''}${inf&&inf!==ent?`<a class="btn" href="${esc(inf)}" target="_blank" rel="noopener">Info</a>`:''}</div>
 <details><summary>Details</summary><dl class="kv">${f.selection?kv('By selection',(SEL[f.selection]||SEL.any)[1]):''}${f.standard?kv('Qualifying standard','Athletes need to have met the entry standard for their event. Check the standards on the organiser\'s page before entering.'):''}${f.clubEntry?kv('Club entry','The club is organising entries for this event.'):''}${kv('Events / distances',f.events)}${kv('Fees',f.fees)}${kv('Entry status',f.entryStatus)}${kv('Entries close',f.closingDate&&fDY(f.closingDate))}${kv('Notes',f.notes)}</dl>${d?`<button class="btn" type="button" data-cal="${i}">Add to calendar</button>`:''}</details></article>`;
 }
@@ -201,7 +236,7 @@ function row(f,i){
 let shown=[];
 function renderList(){
   const q=ui.q.trim().toLowerCase();
-  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&distOk(f)&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
+  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&distOk(f)&&(!ui.grp||groupsOf(f).includes(ui.grp))&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
   if(!shown.length){$('#list').innerHTML=fx.length?'<p class="empty">No fixtures match your search.</p>':'<p class="empty">No fixtures are listed at the moment. Check back soon.</p>';return}
   let html='',cur=null,n=0;
   shown.forEach((f,i)=>{const d=pd(f.date),m=d?fmt(d,{month:'long',year:'numeric'}):'Date to Be Confirmed';if(m!==cur){cur=m;const c=shown.filter(x=>{const y=pd(x.date);return (y?fmt(y,{month:'long',year:'numeric'}):'Date to Be Confirmed')===m}).length;html+=`<h2 class="mo">${esc(m)} <span>${c}</span></h2>`}html+=row(f,i)});
@@ -211,12 +246,15 @@ function renderList(){
 const pickDist=e=>{const d=e.target.closest('[data-dist]');if(d){ui.cat='Road';ui.dist=d.dataset.dist;try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList();if(document.activeElement)document.activeElement.blur();return true}return false};
 $('#chips').addEventListener('click',e=>{if(pickDist(e))return;const b=e.target.closest('[data-cat]');if(!b)return;ui.cat=b.dataset.cat;ui.dist='';try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList()});
 $('#dchips').addEventListener('click',pickDist);
+$('#gchips').addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(!b)return;ui.grp=b.dataset.grp;try{localStorage.setItem('gydac-members-grp',ui.grp)}catch(x){}renderGroups();renderChips();renderList()});
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value;renderList()},150)});
 let dl=null;try{const u=self.claude&&self.claude.use;if(u)self.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;const f=shown[+b.dataset.cal];if(!f)return;const name=String(tc(f.title)).replace(/[^A-Za-z0-9 ]+/g,'').trim().replace(/\s+/g,'-')+'.ics',text=ics(f);if(dl){dl.save({filename:name,data:text}).catch(()=>{});return}const blob=new Blob([text],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
-addEventListener('claude:export',e=>e.detail.setRows('#list',shown.map(f=>({Date:f.date||'',Event:tc(f.title),Type:f.category||'',Venue:f.venue||'',Ages:f.ageGroups||'','Entries close':f.closingDate||'','Entry link':f.entryUrl||'','Info link':f.infoUrl||''}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',shown.map(f=>({Date:f.date||'',Event:tc(f.title),Type:f.category||'','Training groups':groupsOf(f).map(k=>gInfo(k)[1]).join(', '),Venue:f.venue||'',Ages:f.ageGroups||'','Entries close':f.closingDate||'','Entry link':f.entryUrl||'','Info link':f.infoUrl||''}))));
 
-renderSoon();renderChips();renderList();
+try{ui.grp=localStorage.getItem('gydac-members-grp')||''}catch(e){}
+if(ui.grp&&!gInfo(ui.grp))ui.grp='';
+renderSoon();renderGroups();renderChips();renderList();
 }
 </script>
 </body>
