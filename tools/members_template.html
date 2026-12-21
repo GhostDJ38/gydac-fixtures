@@ -121,7 +121,7 @@ footer p{margin:0 0 6px;max-width:70ch}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>typeof u==='string'&&/^https:\/\/\S+$/i.test(u.trim())?u.trim():'';
-const CATS=[{k:'Track & Field',c:'#d2452f'},{k:'Cross Country',c:'#3f8a3a'},{k:'Road',c:'#5b6573'},{k:'Trail',c:'#9a6634'},{k:'Sportshall',c:'#2f6fd6'},{k:'Funetics / FMC',c:'#e08a00'},{k:'Other',c:'#8a8a8a'}];
+const CATS=[{k:'Track & Field',c:'#d2452f'},{k:'Cross Country',c:'#3f8a3a'},{k:'Road',c:'#5b6573'},{k:'Trail',c:'#9a6634'},{k:'Sportshall',c:'#2f6fd6'},{k:'Funetics / FMC',c:'#e08a00'},{k:'Masters',c:'#0f8b8d'},{k:'Other',c:'#8a8a8a'}];
 const catC=k=>(CATS.find(c=>c.k===k)||CATS[CATS.length-1]).c;
 const MINOR=new Set(['a','an','and','as','at','but','by','for','if','in','incl','incl.','nor','of','on','or','per','the','to','vs','via','with']);
 const tc=s=>{let start=true;return String(s??'').split(/(\s+)/).map(t=>{if(!t||/^\s+$/.test(t))return t;const out=/[A-Z]/.test(t)?t:t.split('-').map((p,j)=>{const bare=p.replace(/^[^a-z0-9]+/,'').replace(/[^a-z0-9.']+$/,'');if(!(start&&j===0)&&MINOR.has(bare))return p;return p.replace(/^([^a-z0-9]*)([a-z])/,(m,a,b)=>a+b.toUpperCase())}).join('-');start=/^[–—-]$/.test(t)||/:$/.test(t);return out}).join('')};
