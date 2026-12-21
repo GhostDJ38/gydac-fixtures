@@ -18,6 +18,8 @@ repository (see `.gitignore`).
 
 ## Hosting
 
+Live at https://gydac-fixtures.pages.dev (Cloudflare Pages).
+
 Cloudflare builds from this repository with no build command, serving the `site` folder
 (`wrangler.jsonc` sets this for Cloudflare Workers; for Cloudflare Pages set the build
 output directory to `site`).
