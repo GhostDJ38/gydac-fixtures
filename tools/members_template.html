@@ -186,7 +186,8 @@ function renderList(){
 
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;ui.cat=b.dataset.cat;try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList()});
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value;renderList()},150)});
-$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;const f=shown[+b.dataset.cal];if(!f)return;const blob=new Blob([ics(f)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(tc(f.title)).replace(/[^A-Za-z0-9 ]+/g,'').trim().replace(/\s+/g,'-')+'.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+let dl=null;try{const u=self.claude&&self.claude.use;if(u)self.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;const f=shown[+b.dataset.cal];if(!f)return;const name=String(tc(f.title)).replace(/[^A-Za-z0-9 ]+/g,'').trim().replace(/\s+/g,'-')+'.ics',text=ics(f);if(dl){dl.save({filename:name,data:text}).catch(()=>{});return}const blob=new Blob([text],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
 addEventListener('claude:export',e=>e.detail.setRows('#list',shown.map(f=>({Date:f.date||'',Event:tc(f.title),Type:f.category||'',Venue:f.venue||'',Ages:f.ageGroups||'','Entries close':f.closingDate||'','Entry link':f.entryUrl||'','Info link':f.infoUrl||''}))));
 
 renderSoon();renderChips();renderList();
