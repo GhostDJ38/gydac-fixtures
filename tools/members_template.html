@@ -20,7 +20,7 @@ h3{font-family:Barlow,system-ui,sans-serif;line-height:1.2;margin:0}
 a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1100px;margin:0 auto}
+.wrap{max-width:1240px;margin:0 auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn.pri{background:var(--yel);border-color:#c9c51c;color:#222728}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -83,8 +83,10 @@ a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 .grp{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:13px;color:var(--mut)}
 .g{display:inline-flex;gap:5px;align-items:center}
 .g::before{content:"";width:8px;height:8px;border-radius:50%;border:2.5px solid var(--c)}
-.gchips{align-items:center}
-.gchips>span{color:var(--mut);font-size:14px;margin-right:4px}
+.gchips{align-items:center;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:thin}
+.gchips>span{color:var(--mut);font-size:14px;margin-right:2px;flex:none;white-space:nowrap}
+.gchips .chip{padding:4px 9px;gap:5px;font-size:15px;white-space:nowrap}
+.gchips .chip em{font-size:13px}
 .gchips .chip i{background:none;border:2.5px solid var(--c);width:12px;height:12px}
 .gdesc{margin:-2px 0 10px;color:var(--mut);font-size:15px}
 .mo{font-size:26px;margin:26px 0 4px;display:flex;align-items:baseline;gap:10px;border-top:4px solid var(--grn);padding-top:10px}
@@ -217,7 +219,7 @@ const gInfo=k=>GROUPS.find(x=>x[0]===k);
 const groupTags=f=>{const gs=groupsOf(f);return gs.length?`<p class="grp">${gs.map(k=>{const x=gInfo(k);return x?`<span class="g" style="--c:${x[2]}" title="${esc(x[1]+': '+x[3])}">${esc(x[1])}</span>`:''}).join('')}</p>`:''};
 function renderGroups(){
   const items=GROUPS.map(([k,l,c,d])=>({k,l,c,d,n:fx.filter(f=>groupsOf(f).includes(k)).length})).filter(x=>x.n||ui.grp===x.k);
-  $('#gchips').innerHTML='<span>Training group:</span>'+[{k:'',l:'All groups',n:fx.length}].concat(items).map(x=>`<button class="chip" type="button" data-grp="${esc(x.k)}" aria-pressed="${ui.grp===x.k}"${x.d?` title="${esc(x.d)}"`:''}>${x.c?`<i style="--c:${x.c}"></i>`:''}${esc(x.l)} <em>${x.n}</em></button>`).join('');
+  $('#gchips').innerHTML='<span>Training group:</span>'+[{k:'',l:'All',n:fx.length}].concat(items).map(x=>`<button class="chip" type="button" data-grp="${esc(x.k)}" aria-pressed="${ui.grp===x.k}"${x.d?` title="${esc(x.d)}"`:''}>${x.c?`<i style="--c:${x.c}"></i>`:''}${esc(x.l)} <em>${x.n}</em></button>`).join('');
   const s=gInfo(ui.grp);$('#gdesc').hidden=!s;if(s)$('#gdesc').textContent=`${s[1]}: ${s[3]}. Not sure which events suit you? Ask your coach.`;
 }
 const kv=(k,v)=>v?`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`:'';
