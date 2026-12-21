@@ -132,7 +132,7 @@ const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
 const fD=s=>{const d=pd(s);return d?fmt(d,{weekday:'short',day:'numeric',month:'short'}):''};
 const fDY=s=>{const d=pd(s);return d?fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'}):''};
 const SOON=14;
-const SEL={school:['Selected by school','Athletes do not enter this themselves. Their school selects them to compete.'],county:['Selected from county champs','Athletes do not enter this themselves. They are selected on their results at the county championships (for schools events, the Norfolk Schools Championships).'],region:['Selected from regional champs','Athletes do not enter this themselves. They are selected on their results at the regional championships (for schools events, the Anglian Schools Championships).'],any:['By selection','Athletes are selected for this event rather than entering themselves.']};
+const SEL={school:['Selected by school','Athletes do not enter this themselves. Their school selects them to compete.'],bycounty:['Selected by county','Athletes do not enter this themselves. The county selects its team to compete.'],county:['Selected from county champs','Athletes do not enter this themselves. They are selected on their results at the county championships (for schools events, the Norfolk Schools Championships).'],region:['Selected from regional champs','Athletes do not enter this themselves. They are selected on their results at the regional championships (for schools events, the Anglian Schools Championships).'],any:['By selection','Athletes are selected for this event rather than entering themselves.']};
 
 let all=[],meta={};
 try{const raw=JSON.parse($('#fx-data').textContent);all=Array.isArray(raw.fixtures)?raw.fixtures:[];meta=raw}catch(e){all=[]}

@@ -51,7 +51,7 @@ def main():
         if preview:
             if status == "skip":
                 continue
-        elif status not in FOR_MEMBERS:
+        elif status not in FOR_MEMBERS and not status.startswith("select"):
             continue
         end = (f.get("endDate") or f.get("date") or "")[:10]
         if end and end < today:
