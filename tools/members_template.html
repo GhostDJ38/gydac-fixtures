@@ -89,6 +89,11 @@ a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 .gchips .chip em{font-size:13px}
 .gchips .chip i{background:none;border:2.5px solid var(--c);width:12px;height:12px}
 .gdesc{margin:-2px 0 10px;color:var(--mut);font-size:15px}
+.fsel{display:none}
+.fs{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.fs select{appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:10px 38px 10px 12px;font:600 16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235a6068' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:10px}
+.fs select.on{border-color:light-dark(#222728,#f1ed3b);box-shadow:inset 0 0 0 1px light-dark(#222728,#f1ed3b)}
+@media (max-width:900px){.fsel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}#fs-dist{grid-column:1/-1}#gchips,#chips,#dchips{display:none!important}}
 .mo{font-size:26px;margin:26px 0 4px;display:flex;align-items:baseline;gap:10px;border-top:4px solid var(--grn);padding-top:10px}
 .mo span{font:500 15px Barlow,sans-serif;color:var(--mut)}
 .fx{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -117,6 +122,11 @@ dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;overflow-wrap:anywhere}
 <main class="band">
   <div class="wrap">
     <div class="tools"><input type="search" id="q" placeholder="Search events, venues, age groups…" aria-label="Search fixtures"></div>
+    <div class="fsel">
+      <label class="fs">Training group<select id="s-grp"></select></label>
+      <label class="fs">Type<select id="s-cat"></select></label>
+      <label class="fs" id="fs-dist" hidden>Distance<select id="s-dist"></select></label>
+    </div>
     <div class="chips gchips" id="gchips"></div>
     <p class="gdesc" id="gdesc" hidden></p>
     <div class="chips" id="chips"></div>
@@ -194,7 +204,16 @@ function chipsHtml(base){
   const dc=$('#dchips');dc.hidden=ui.cat!=='Road';
   if(ui.cat==='Road')dc.innerHTML=[['','All distances',road.length],...items.map(([k,m])=>[k,DLAB(k),m])].map(([k,l,m])=>`<button class="chip" type="button" data-dist="${k}" aria-pressed="${(ui.dist||'')===k}">${esc(l)} <em>${m}</em></button>`).join('');
 }
-function renderChips(){chipsHtml(fx.filter(f=>!ui.grp||groupsOf(f).includes(ui.grp)))}
+function renderChips(){chipsHtml(fx.filter(f=>!ui.grp||groupsOf(f).includes(ui.grp)));renderSelects()}
+function renderSelects(){
+  const cBase=fx.filter(f=>!ui.grp||groupsOf(f).includes(ui.grp)),road=cBase.filter(f=>f.category==='Road');
+  const opt=(v,l,n,s)=>`<option value="${esc(v)}"${s?' selected':''}>${esc(l)} (${n})</option>`;
+  $('#s-grp').innerHTML=opt('','All groups',fx.length,!ui.grp)+GROUPS.map(([k,l])=>[k,l,fx.filter(f=>groupsOf(f).includes(k)).length]).filter(([k,,n])=>n||ui.grp===k).map(([k,l,n])=>opt(k,l,n,ui.grp===k)).join('');
+  $('#s-cat').innerHTML=opt('','All types',cBase.length,!ui.cat)+CATS.map(c=>[c.k,cBase.filter(f=>(f.category||'Other')===c.k).length]).filter(([k,n])=>n||ui.cat===k).map(([k,n])=>opt(k,k,n,ui.cat===k)).join('');
+  $('#fs-dist').hidden=ui.cat!=='Road';
+  if(ui.cat==='Road')$('#s-dist').innerHTML=opt('','All distances',road.length,!ui.dist)+DIST.map(d=>opt(d[0],d[1],road.filter(f=>distOf(f).includes(d[0])).length,ui.dist===d[0])).join('');
+  $('#s-grp').classList.toggle('on',!!ui.grp);$('#s-cat').classList.toggle('on',!!ui.cat);$('#s-dist').classList.toggle('on',!!ui.dist);
+}
 
 const GROUPS=[['u12','U10 & U12','#e08a00','All events suitable under UKA guidelines for U10 and U12 athletes'],['sprints','Sprints','#d2452f','60m, 100m, 200m and 400m'],['jumps','Jumps','#2f6fd6','High jump, long jump and triple jump'],['hurdles','Hurdles','#8e44ad','Hurdles events'],['middle','Middle Distance','#3f8a3a','800m to 5000m, including cross country'],['road','Road & Trail','#5b6573','5000m and upwards, on road or trail'],['throws','Throws','#9a6634','Hammer, shot, javelin and discus']];
 const TF5=['sprints','jumps','hurdles','middle','throws'];
@@ -248,6 +267,10 @@ function renderList(){
 const pickDist=e=>{const d=e.target.closest('[data-dist]');if(d){ui.cat='Road';ui.dist=d.dataset.dist;try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList();if(document.activeElement)document.activeElement.blur();return true}return false};
 $('#chips').addEventListener('click',e=>{if(pickDist(e))return;const b=e.target.closest('[data-cat]');if(!b)return;ui.cat=b.dataset.cat;ui.dist='';try{localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}renderChips();renderList()});
 $('#dchips').addEventListener('click',pickDist);
+const saveSel=()=>{try{localStorage.setItem('gydac-members-grp',ui.grp);localStorage.setItem('gydac-members-cat',ui.cat)}catch(x){}};
+$('#s-grp').addEventListener('change',e=>{ui.grp=e.target.value;saveSel();renderGroups();renderChips();renderList()});
+$('#s-cat').addEventListener('change',e=>{ui.cat=e.target.value;ui.dist='';saveSel();renderChips();renderList()});
+$('#s-dist').addEventListener('change',e=>{ui.dist=e.target.value;renderChips();renderList()});
 $('#gchips').addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(!b)return;ui.grp=b.dataset.grp;try{localStorage.setItem('gydac-members-grp',ui.grp)}catch(x){}renderGroups();renderChips();renderList()});
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{ui.q=e.target.value;renderList()},150)});
 let dl=null;try{const u=self.claude&&self.claude.use;if(u)self.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
