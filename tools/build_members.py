@@ -5,7 +5,7 @@ Reads an export of the admin portal's `fixtures` collection (one JSON object per
 line, each with `id` and `data`, as the Claude artifact database export gives it)
 and writes site/index.html from tools/members_template.html.
 
-Only fixtures marked "For members", "For members – standard needed" or "Club entry" in the admin portal are
+Only fixtures marked "For members" (including "standard needed" and "by selection") or "Club entry" in the admin portal are
 included, and only public fields (never the admin's own notes or statuses).
 
 Usage:
@@ -21,7 +21,7 @@ OUT = ROOT / "site" / "index.html"
 
 PUBLIC = ["title", "category", "level", "date", "endDate", "time", "venue", "ageGroups",
           "events", "fees", "entryUrl", "infoUrl", "closingDate", "entryStatus", "notes"]
-FOR_MEMBERS = {"members", "qual", "entry", "share", "shared"}  # share/shared: older status names
+FOR_MEMBERS = {"members", "qual", "select", "entry", "share", "shared"}  # share/shared: older status names
 
 
 def load(path):
@@ -63,6 +63,8 @@ def main():
             item["clubEntry"] = True
         if status == "qual":
             item["standard"] = True
+        if status == "select":
+            item["selection"] = True
         out.append(item)
     out.sort(key=lambda x: (x.get("date") or "9999", x["title"].lower()))
     payload = {"generated": now.isoformat(timespec="minutes"), "preview": preview, "fixtures": out}
