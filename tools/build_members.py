@@ -11,6 +11,7 @@ included, and only public fields (never the admin's own notes or statuses).
 
 Usage:
   python3 tools/build_members.py data/fixtures.jsonl            # live page
+      (also reads data/suggestions.jsonl, the admin portal's `suggestions` collection, if present)
   python3 tools/build_members.py data/fixtures.jsonl --preview  # every fixture except "Not for us"
 """
 import json, re, sys, datetime, pathlib
@@ -22,7 +23,8 @@ OUT = ROOT / "site" / "index.html"
 COACH_TEMPLATE = ROOT / "tools" / "coaches_template.html"
 COACH_OUT = ROOT / "site" / "coaches" / "index.html"
 JSON_OUT = ROOT / "site" / "fixtures.json"
-SHARED_NAMES = ["esc", "CATS", "catC", "MINOR", "tc", "pd", "today", "dayDiff", "fmt", "fD", "fDY"]
+SUGG_OUT = ROOT / "site" / "suggestions.json"
+SHARED_NAMES = ["esc", "safe", "CATS", "catC", "MINOR", "tc", "pd", "today", "dayDiff", "fmt", "fD", "fDY"]
 
 PUBLIC = ["title", "category", "level", "date", "endDate", "time", "venue", "ageGroups",
           "events", "fees", "entryUrl", "infoUrl", "closingDate", "entryStatus", "notes"]
@@ -92,6 +94,24 @@ def main():
         return
     # fixtures.json: read by the coaches' page, and used once to copy the admin focuses into Cloudflare storage
     JSON_OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=0), encoding="utf-8")
+    # suggestions.json: what happened to each link coaches suggested (read by the coaches' page and by
+    # /api/suggestions, which then marks them done and adds requested targets)
+    statuses = {f.get("_key", ""): (f.get("status") or "new") for f in load(args[0])}
+    live = lambda st: st in FOR_MEMBERS or st.startswith("select")
+    sugg_path = pathlib.Path(args[0]).with_name("suggestions.jsonl")
+    done = []
+    if sugg_path.exists():
+        for s in load(sugg_path):
+            sid = re.sub(r"[^A-Za-z0-9-]", "", str(s.get("id") or s.get("_key") or ""))[:40]
+            if not sid:
+                continue
+            key = re.sub(r"[^a-z0-9-]", "", str(s.get("fixtureKey") or "").lower())
+            st = statuses.get(key)
+            state = "none" if not key or st is None else "live" if live(st) else "declined" if st == "skip" else "review"
+            done.append({"id": sid, "result": str(s.get("result") or ""), "fixtureKey": key if st is not None else "",
+                         "title": str(s.get("title") or "")[:200], "date": str(s.get("date") or "")[:10],
+                         "state": state, "message": str(s.get("message") or "")[:300]})
+    SUGG_OUT.write_text(json.dumps({"generated": now.isoformat(timespec="minutes"), "suggestions": done}, ensure_ascii=False, indent=0), encoding="utf-8")
     # coaches' page: shares the members' page styles and helpers (title case, dates, training groups)
     base_css = re.search(r"<style>.*?</style>", html, re.S).group(0)
     lines = TEMPLATE.read_text(encoding="utf-8").splitlines()
@@ -105,7 +125,7 @@ def main():
     page = page.replace("__BASECSS__", base_css).replace("__SHARED__", "\n".join(shared))
     COACH_OUT.parent.mkdir(parents=True, exist_ok=True)
     COACH_OUT.write_text(page, encoding="utf-8")
-    print(f"wrote {JSON_OUT} and {COACH_OUT}")
+    print(f"wrote {JSON_OUT}, {SUGG_OUT} ({len(done)} checked suggestions) and {COACH_OUT}")
 
 
 if __name__ == "__main__":

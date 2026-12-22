@@ -39,3 +39,12 @@ One-off Cloudflare set-up (Workers & Pages > gydac-fixtures):
 
 Until then the members' page uses the focuses kept in the admin portal. On first use, those are
 copied into KV once (from `site/fixtures.json`).
+
+### Coaches' suggestions
+
+Coaches can paste a link on the coaches' page ("Can't find a competition?"). Links wait in KV and are
+listed (plain text) at `/api/suggestions`. The weekly check reads that list, adds each competition to
+the admin portal's review queue marked "Suggested by …", and records the outcome in the admin
+`suggestions` collection. The build turns that into `site/suggestions.json` (needs the export at
+`data/suggestions.jsonl`), which the coaches' page shows and the API uses to mark suggestions done and,
+if the coach asked, add the competition to their targets.
