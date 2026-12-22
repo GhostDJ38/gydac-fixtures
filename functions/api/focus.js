@@ -93,6 +93,12 @@ export async function onRequestGet({ request, env }) {
   return json({ ok: true, coaches: await allCoaches(env.FOCUS) });
 }
 
+// Some fetchers check with HEAD first: answer it like GET, without a body.
+export async function onRequestHead(ctx) {
+  const r = await onRequestGet(ctx);
+  return new Response(null, { status: r.status, headers: r.headers });
+}
+
 export async function onRequestPost({ request, env }) {
   const kv = env.FOCUS;
   if (!kv) return json({ ok: false, setup: "storage", error: "The coaches' page isn't set up yet (storage)." }, 503);
