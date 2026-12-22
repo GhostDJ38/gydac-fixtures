@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-22T09:23+00:00",
+"generated": "2026-12-22T09:28+00:00",
 "preview": false,
 "fixtures": [
 {
@@ -75,9 +75,14 @@
 "key": "2027-01-10-norfolk-cross-country-championships",
 "focus": [
 {
-"coach": "Paul and Steve",
+"coach": "Paul",
 "group": "middle",
-"text": "Paul and Steve, our middle distance coaches, are focusing on this for their athletes."
+"text": "Paul, our middle distance coach, is focusing on this for his athletes."
+},
+{
+"coach": "Steve",
+"group": "middle",
+"text": "Steve, our middle distance coach, is focusing on this for his athletes."
 }
 ]
 },

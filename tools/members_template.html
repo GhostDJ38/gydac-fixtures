@@ -265,11 +265,13 @@ const gInfo=k=>GROUPS.find(x=>x[0]===k);
 const joinNames=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function focusOf(f){
   if(!Array.isArray(f.focus))return [];
-  const m=new Map();
-  const many=new Set(f.focus.map(x=>x&&x.coach)).size>1;
-  f.focus.forEach(x=>{if(!x||!x.coach)return;const g=x.group||'';const o=m.get(g)||{names:[],texts:[]};const who=String(x.coach).split(/\s*(?:,|&|\/|\band\b)\s*/i).filter(Boolean);who.forEach(n=>{if(!o.names.includes(n))o.names.push(n)});
-    const t=String(x.text||'').trim(),said=t&&(many&&!who.some(n=>t.toLowerCase().includes(n.toLowerCase()))?`${x.coach}: ${t}`:t);if(said&&!o.texts.includes(said))o.texts.push(said);m.set(g,o)});
-  return [...m].map(([group,o])=>({coach:joinNames(o.names),group,text:o.texts.join(' '),texts:o.texts,many:o.names.length>1}));
+  const SPLIT=/\s*(?:,|&|\/|\band\b)\s*/i,items=[];
+  f.focus.forEach(x=>{if(!x||!x.coach)return;const by=String(x.coach).split(SPLIT).filter(Boolean);by.forEach(n=>items.push({n,by,g:x.group||'',t:String(x.text||'').trim()}))});
+  const many=new Set(items.map(i=>i.n.toLowerCase())).size>1,seen=new Set(),m=new Map();
+  items.forEach(i=>{const k=i.n.toLowerCase(),o=m.get(k)||{coach:i.n,group:i.g,texts:[]};if(!o.group)o.group=i.g;
+    if(i.t&&!seen.has(i.t)){seen.add(i.t);o.texts.push(many&&!i.by.some(n=>i.t.toLowerCase().includes(n.toLowerCase()))?`${i.by.join(' and ')}: ${i.t}`:i.t)}
+    m.set(k,o)});
+  return [...m.values()].map(o=>({...o,text:o.texts.join(' '),many:false}));
 }
 const groupTags=f=>{const gs=groupsOf(f);return gs.length?`<p class="grp">${gs.map(k=>{const x=gInfo(k);return x?`<span class="g" style="--c:${x[2]}" title="${esc(x[1]+': '+x[3])}">${esc(x[1])}</span>`:''}).join('')}</p>`:''};
 function renderGroups(){
