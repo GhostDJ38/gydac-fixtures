@@ -38,6 +38,11 @@ h2{font-size:26px;margin-bottom:10px}
 label{display:block;font-weight:600;margin-bottom:12px}
 input[type=password],input[type=text],input[type=search],select,textarea{display:block;width:100%;margin-top:6px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
 textarea{min-height:64px;resize:vertical}
+.pwl{display:block;font-weight:600}
+.pwrap{position:relative;margin:6px 0 12px}
+.pwrap input{margin:0;padding-right:86px}
+.pwrap .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:38px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-weight:600;color:var(--ink);cursor:pointer}
+.pwrap .eye:hover{background:light-dark(#f0f1f2,#24282c)}
 label.chk{display:flex;gap:10px;align-items:center;font-weight:500}
 label.chk input{width:22px;height:22px;margin:0}
 .err{color:var(--hot);font-weight:600;margin:8px 0 0}
@@ -101,7 +106,8 @@ label.chk input{width:22px;height:22px;margin:0}
   <section class="card" id="s-in" hidden>
     <h2>Sign In</h2>
     <form id="f-in">
-      <label>Coaches' password<input type="password" id="pw" autocomplete="current-password" required></label>
+      <label class="pwl" for="pw">Coaches' password</label>
+      <div class="pwrap"><input type="password" id="pw" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button type="button" class="eye" id="b-eye" aria-pressed="false" aria-label="Show password">Show</button></div>
       <label class="chk"><input type="checkbox" id="rem" checked> Remember me on this device (untick on a shared computer)</label>
       <button class="btn pri" type="submit" id="b-in">Sign in</button>
       <p class="err" id="in-err" role="alert"></p>
@@ -206,7 +212,7 @@ async function loadFixtures(){
   try{const r=await fetch('/fixtures.json',{cache:'no-store'});const d=await r.json();fixtures=(d.fixtures||[]).filter(f=>f&&f.key&&f.title&&!isPast(f))}catch(e){fixtures=[]}
 }
 
-async function signIn(pw,remember){
+async function signIn(pw,remember,auto){
   S.pw=pw;$('#in-err').textContent='';$('#b-in').disabled=true;
   try{
     const d=await api({action:'check'});
@@ -215,7 +221,7 @@ async function signIn(pw,remember){
     const id=store.get('gydac-coach-id'),me=S.coaches.find(c=>c.id===id);
     if(me)pick(me);else{renderWho();show('#s-who')}
   }catch(e){
-    S.pw='';store.set('gydac-coach-pw','');$('#in-err').textContent=e.message;show('#s-in');
+    S.pw='';store.set('gydac-coach-pw','');$('#in-err').textContent=auto&&e.status===401?"The coaches' password has changed. Please enter the new one.":e.message;show('#s-in');
   }finally{$('#b-in').disabled=false}
 }
 
@@ -281,7 +287,9 @@ async function save(){
   }
 }
 
-$('#f-in').addEventListener('submit',e=>{e.preventDefault();signIn($('#pw').value,$('#rem').checked)});
+const eye=on=>{const i=$('#pw'),b=$('#b-eye');i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Hide password':'Show password')};
+$('#b-eye').addEventListener('click',()=>{eye($('#pw').type==='password');$('#pw').focus()});
+$('#f-in').addEventListener('submit',e=>{e.preventDefault();eye(false);signIn($('#pw').value,$('#rem').checked)});
 $('#who').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const c=S.coaches.find(x=>x.id===b.dataset.id);if(c)pick(c)});
 $('#b-new').addEventListener('click',()=>{$('#f-new').hidden=false;$('#n-name').focus()});
 $('#f-new').addEventListener('submit',e=>{e.preventDefault();const name=$('#n-name').value.trim().replace(/\s+/g,' ');if(!name)return;const id=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');const ex=S.coaches.find(c=>c.id===id);if(ex){pick(ex);return}pick({id,name,group:$('#n-grp').value,targets:[]});S.dirty=true;status()});
@@ -305,7 +313,7 @@ $('#n-grp').innerHTML=grpOpts('');
   await loadFixtures();
   if(!fixtures.length)notice("The competitions list couldn't be loaded. Please refresh the page.");
   const pw=store.get('gydac-coach-pw');
-  if(pw)signIn(pw,true);else show('#s-in');
+  if(pw)signIn(pw,true,true);else show('#s-in');
 })();
 }
 </script>
