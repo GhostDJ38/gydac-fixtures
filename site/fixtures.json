@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-22T09:40+00:00",
+"generated": "2026-12-22T09:47+00:00",
 "preview": false,
 "fixtures": [
 {
@@ -88,7 +88,7 @@
 },
 {
 "title": "England Senior & U20 Indoor Combined Events, Senior Para Indoor and Indoor Race Walk",
-"category": "Track & Field",
+"category": "Indoor",
 "level": "National",
 "date": "2027-01-16",
 "endDate": "2027-01-17",
@@ -101,7 +101,7 @@
 },
 {
 "title": "SEAA Indoor Championships (days 3 & 4)",
-"category": "Track & Field",
+"category": "Indoor",
 "level": "Regional",
 "date": "2027-01-16",
 "endDate": "2027-01-17",
@@ -193,7 +193,7 @@
 },
 {
 "title": "England Age Group Indoor Championships",
-"category": "Track & Field",
+"category": "Indoor",
 "level": "National",
 "date": "2027-02-06",
 "endDate": "2027-02-07",
@@ -235,7 +235,7 @@
 },
 {
 "title": "SEAA Indoor Championships (day 5)",
-"category": "Track & Field",
+"category": "Indoor",
 "level": "Regional",
 "date": "2027-02-07",
 "venue": "Lee Valley Athletics Centre",
@@ -310,7 +310,7 @@
 },
 {
 "title": "Essex & Eastern Indoor Track and Field Championships",
-"category": "Track & Field",
+"category": "Indoor",
 "level": "Regional",
 "date": "2027-02-27",
 "endDate": "2027-02-28",
@@ -390,7 +390,7 @@
 },
 {
 "title": "England Age Group Indoor Combined Events and Junior Para",
-"category": "Track & Field",
+"category": "Indoor",
 "level": "National",
 "date": "2027-03-06",
 "endDate": "2027-03-07",
@@ -464,7 +464,7 @@
 },
 {
 "title": "Keith Ward Memorial Indoor Open Meeting inc. Norfolk Indoor Championships",
-"category": "Track & Field",
+"category": "Indoor",
 "level": "County",
 "date": "2027-03-21",
 "time": "Field events from 10:00 · track about 10:30 · mile and 3000m about midday (outdoors)",

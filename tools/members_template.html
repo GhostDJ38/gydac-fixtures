@@ -179,7 +179,7 @@ footer p{margin:0 0 6px;max-width:70ch}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>typeof u==='string'&&/^https:\/\/\S+$/i.test(u.trim())?u.trim():'';
-const CATS=[{k:'Track & Field',c:'#d2452f'},{k:'Cross Country',c:'#3f8a3a'},{k:'Road',c:'#5b6573'},{k:'Trail',c:'#9a6634'},{k:'Sportshall',c:'#2f6fd6'},{k:'Funetics / FMC',c:'#e08a00'},{k:'Masters',c:'#0f8b8d'},{k:'Other',c:'#8a8a8a'}];
+const CATS=[{k:'Track & Field',c:'#d2452f'},{k:'Indoor',c:'#a23b8f'},{k:'Cross Country',c:'#3f8a3a'},{k:'Road',c:'#5b6573'},{k:'Trail',c:'#9a6634'},{k:'Sportshall',c:'#2f6fd6'},{k:'Funetics / FMC',c:'#e08a00'},{k:'Masters',c:'#0f8b8d'},{k:'Other',c:'#8a8a8a'}];
 const catC=k=>(CATS.find(c=>c.k===k)||CATS[CATS.length-1]).c;
 const MINOR=new Set(['a','an','and','as','at','but','by','for','if','in','incl','incl.','nor','of','on','or','per','the','to','vs','via','with']);
 const tc=s=>{let start=true;return String(s??'').split(/(\s+)/).map(t=>{if(!t||/^\s+$/.test(t))return t;const out=/[A-Z]/.test(t)?t:t.split('-').map((p,j)=>{const bare=p.replace(/^[^a-z0-9]+/,'').replace(/[^a-z0-9.']+$/,'');if(!(start&&j===0)&&MINOR.has(bare))return p;return p.replace(/^([^a-z0-9]*)([a-z])/,(m,a,b)=>a+b.toUpperCase())}).join('-');start=/^[–—-]$/.test(t)||/:$/.test(t);return out}).join('')};
@@ -251,7 +251,7 @@ function groupsOf(f){
   if(cat!=='Funetics / FMC'){
     if(cat==='Cross Country'||/cross[\s-]?country|\bxc\b/.test(t))g.add('middle');
     if(cat==='Road'||cat==='Trail')g.add('road');
-    if(cat==='Track & Field'||cat==='Sportshall'||(cat==='Masters'&&!g.has('middle'))){
+    if(cat==='Track & Field'||cat==='Indoor'||cat==='Sportshall'||(cat==='Masters'&&!g.has('middle'))){
       const spec={sprints:/\b(60|100|200|400)\s?m\b|sprint|relay|\b[24] lap/,jumps:/jump|\bhj\b|\blj\b|\btj\b|vault|bounce/,hurdles:/hurdle/,middle:/\b(800|1500|3000|5000)\s?m\b|\bmile\b|steeple|6 lap/,road:/\b(5000|10000|10,000)\s?m\b/,throws:/throw|\bshot\b|discus|hammer|javelin|weight|chest push/};
       if(/pentathlon|heptathlon|decathlon|combined|open events/.test(t)&&!/^[^,]*throws pentathlon[^,]*$/.test(t))TF5.forEach(k=>g.add(k));
       const hit=Object.entries(spec).filter(([,re])=>re.test(t)).map(([k])=>k);
