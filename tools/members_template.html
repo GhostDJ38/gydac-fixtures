@@ -71,11 +71,13 @@ a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 .fc .num small{font:600 16px Barlow,sans-serif;margin-left:6px}
 .fc h3{font-size:18px;font-weight:700}
 .fc p{margin:0;font-size:14px}
-.fc .who{font-weight:700;font-size:15px;margin-top:2px}
+.fc .coaches{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.fc .coach{background:#222728;color:#f1ed3b;font-family:Righteous,"Arial Rounded MT Bold",system-ui,sans-serif;font-size:21px;line-height:1.1;padding:5px 12px;border-radius:7px;display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+.fc .coach small{font:600 13px Barlow,sans-serif;color:#fff}
 .fc .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
 .fc .btn{min-height:40px;padding:0 14px;background:#10200a;border-color:#10200a;color:#fff}
 .fc .btn.lt{background:transparent;color:#10200a;border-color:rgb(16 32 10/.45)}
-.cft{background:#7cc562;color:#10200a;border-radius:4px;padding:0 6px;font-weight:700}
+.cft{background:#222728;color:#f1ed3b;border-radius:4px;padding:0 7px;font-weight:700}
 .fx.flash{animation:fl 1.6s ease}
 @keyframes fl{0%,40%{background:light-dark(#e4f2dd,#1d2d16)}100%{background:transparent}}
 </style>
@@ -146,7 +148,7 @@ dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;overflow-wrap:anywhere}
 </style>
 <main class="band">
   <div class="wrap">
-    <div class="tools"><input type="search" id="q" placeholder="Search events, venues, age groups…" aria-label="Search fixtures"></div>
+    <div class="tools"><input type="search" id="q" placeholder="Search events, venues, ages, coaches…" aria-label="Search fixtures"></div>
     <div class="fsel">
       <label class="fs">Training group<select id="s-grp"></select></label>
       <label class="fs">Type<select id="s-cat"></select></label>
@@ -284,16 +286,16 @@ function renderFocus(){
   $('#focus').hidden=!s.length;
   $('#fcards').innerHTML=s.map(f=>{const d=pd(f.date),n=d?dayDiff(today(),d):null,ent=safe(f.entryUrl),e=ent||safe(f.infoUrl);
     const big=n===null?'TBC':n===0?'Today':n,lab=n===null?'':n===0?'':n===1?'day to go':'days to go';
-    return `<article class="fc"><div class="num">${big}${lab?`<small>${lab}</small>`:''}</div>
+    return `<article class="fc"><div class="coaches">${f.focus.map(x=>{const g=gInfo(x.group);return `<span class="coach">${esc(x.coach)}${g?`<small>${esc(g[1])} ${/\band\b|&|,|\//i.test(x.coach)?'coaches':'coach'}</small>`:''}</span>`}).join('')}</div><div class="num">${big}${lab?`<small>${lab}</small>`:''}</div>
 <h3>${esc(tc(f.title))}</h3><p>${esc([fDY(f.date),f.venue].filter(Boolean).join(' · '))}</p>
-${f.focus.map(x=>{const g=gInfo(x.group);return `<p class="who">${esc(x.coach)}${g?' · '+esc(g[1]):''}</p>${x.text?`<p>${esc(x.text)}</p>`:''}`}).join('')}
+${f.focus.filter(x=>x.text).map(x=>`<p>${esc(x.text)}</p>`).join('')}
 <div class="act">${e?`<a class="btn" href="${esc(e)}" target="_blank" rel="noopener">${ent?'Enter':'Info'}</a>`:''}<button class="btn lt" type="button" data-goto="${esc(f.key||'')}">Details</button></div></article>`}).join('');
 }
 $('#fcards').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;ui.q='';ui.cat='';ui.dist='';ui.grp='';$('#q').value='';renderGroups();renderChips();renderList();const el=document.getElementById('f-'+b.dataset.goto);if(!el)return;const dt=el.querySelector('details');if(dt)dt.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
 let shown=[];
 function renderList(){
   const q=ui.q.trim().toLowerCase();
-  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&distOk(f)&&(!ui.grp||groupsOf(f).includes(ui.grp))&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
+  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&distOk(f)&&(!ui.grp||groupsOf(f).includes(ui.grp))&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level,...(f.focus||[]).map(x=>x.coach)].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
   if(!shown.length){$('#list').innerHTML=fx.length?'<p class="empty">No fixtures match your search.</p>':'<p class="empty">No fixtures are listed at the moment. Check back soon.</p>';return}
   let html='',cur=null,n=0;
   shown.forEach((f,i)=>{const d=pd(f.date),m=d?fmt(d,{month:'long',year:'numeric'}):'Date to Be Confirmed';if(m!==cur){cur=m;const c=shown.filter(x=>{const y=pd(x.date);return (y?fmt(y,{month:'long',year:'numeric'}):'Date to Be Confirmed')===m}).length;html+=`<h2 class="mo">${esc(m)} <span>${c}</span></h2>`}html+=row(f,i)});
