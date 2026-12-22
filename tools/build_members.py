@@ -3,7 +3,8 @@
 
 Reads an export of the admin portal's `fixtures` collection (one JSON object per
 line, each with `id` and `data`, as the Claude artifact database export gives it)
-and writes site/index.html from tools/members_template.html.
+and writes site/index.html from tools/members_template.html, plus site/fixtures.json and the
+coaches' page site/coaches/index.html (from tools/coaches_template.html).
 
 Only fixtures marked "For members" (including "standard needed" and the "by selection" options) or "Club entry" in the admin portal are
 included, and only public fields (never the admin's own notes or statuses).
@@ -18,6 +19,10 @@ from zoneinfo import ZoneInfo
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "members_template.html"
 OUT = ROOT / "site" / "index.html"
+COACH_TEMPLATE = ROOT / "tools" / "coaches_template.html"
+COACH_OUT = ROOT / "site" / "coaches" / "index.html"
+JSON_OUT = ROOT / "site" / "fixtures.json"
+SHARED_NAMES = ["esc", "CATS", "catC", "MINOR", "tc", "pd", "today", "dayDiff", "fmt", "fD", "fDY"]
 
 PUBLIC = ["title", "category", "level", "date", "endDate", "time", "venue", "ageGroups",
           "events", "fees", "entryUrl", "infoUrl", "closingDate", "entryStatus", "notes"]
@@ -83,6 +88,24 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html, encoding="utf-8")
     print(f"wrote {OUT} with {len(out)} fixtures{' (preview)' if preview else ''}")
+    if preview:
+        return
+    # fixtures.json: read by the coaches' page, and used once to copy the admin focuses into Cloudflare storage
+    JSON_OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=0), encoding="utf-8")
+    # coaches' page: shares the members' page styles and helpers (title case, dates, training groups)
+    base_css = re.search(r"<style>.*?</style>", html, re.S).group(0)
+    lines = TEMPLATE.read_text(encoding="utf-8").splitlines()
+    shared = [l for l in lines if any(l.startswith(f"const {n}=") for n in SHARED_NAMES)]
+    start = next(i for i, l in enumerate(lines) if l.startswith("const GROUPS="))
+    end = next(i for i, l in enumerate(lines) if l.startswith("const gInfo="))
+    shared += lines[start:end + 1]
+    assert len(shared) >= len(SHARED_NAMES) + 3, "shared helpers not found in the members' template"
+    page = COACH_TEMPLATE.read_text(encoding="utf-8")
+    assert page.count("__BASECSS__") == 1 and page.count("__SHARED__") == 1
+    page = page.replace("__BASECSS__", base_css).replace("__SHARED__", "\n".join(shared))
+    COACH_OUT.parent.mkdir(parents=True, exist_ok=True)
+    COACH_OUT.write_text(page, encoding="utf-8")
+    print(f"wrote {JSON_OUT} and {COACH_OUT}")
 
 
 if __name__ == "__main__":

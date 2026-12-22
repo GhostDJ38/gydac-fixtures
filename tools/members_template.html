@@ -262,6 +262,15 @@ function groupsOf(f){
   return GROUPS.map(x=>x[0]).filter(k=>g.has(k));
 }
 const gInfo=k=>GROUPS.find(x=>x[0]===k);
+const joinNames=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function focusOf(f){
+  if(!Array.isArray(f.focus))return [];
+  const m=new Map();
+  const many=new Set(f.focus.map(x=>x&&x.coach)).size>1;
+  f.focus.forEach(x=>{if(!x||!x.coach)return;const g=x.group||'';const o=m.get(g)||{names:[],texts:[]};const who=String(x.coach).split(/\s*(?:,|&|\/|\band\b)\s*/i).filter(Boolean);who.forEach(n=>{if(!o.names.includes(n))o.names.push(n)});
+    const t=String(x.text||'').trim(),said=t&&(many&&!who.some(n=>t.toLowerCase().includes(n.toLowerCase()))?`${x.coach}: ${t}`:t);if(said&&!o.texts.includes(said))o.texts.push(said);m.set(g,o)});
+  return [...m].map(([group,o])=>({coach:joinNames(o.names),group,text:o.texts.join(' '),texts:o.texts,many:o.names.length>1}));
+}
 const groupTags=f=>{const gs=groupsOf(f);return gs.length?`<p class="grp">${gs.map(k=>{const x=gInfo(k);return x?`<span class="g" style="--c:${x[2]}" title="${esc(x[1]+': '+x[3])}">${esc(x[1])}</span>`:''}).join('')}</p>`:''};
 function renderGroups(){
   const items=GROUPS.map(([k,l,c,d])=>({k,l,c,d,n:fx.filter(f=>groupsOf(f).includes(k)).length})).filter(x=>x.n||ui.grp===x.k);
@@ -276,26 +285,26 @@ function row(f,i){
   if(f.entryStatus&&(n===null||n<0))cl+=`<span class="es">${esc(f.entryStatus)}</span>`;
   const where=[f.endDate&&f.endDate!==f.date?'to '+fD(f.endDate):'',f.venue,f.time,f.ageGroups].filter(Boolean).map(esc).join(' · ');
   return `<article class="fx" id="f-${esc(f.key||'')}"><div class="d">${d?`<b>${d.getDate()}</b><span>${esc(fmt(d,{weekday:'short'}))} ${esc(fmt(d,{month:'short'}))}</span>`:'<b>?</b><span>Date tbc</span>'}</div>
-<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.selection?`<span class="sel">${esc((SEL[f.selection]||SEL.any)[0])}</span>`:''}${f.standard?'<span class="qs">Qualifying standard</span>':''}${f.clubEntry?'<span class="ce">Club entry</span>':''}${(f.focus||[]).map(x=>`<span class="cft">Coach focus: ${esc(x.coach)}</span>`).join('')}</p>${groupTags(f)}</div>
+<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.selection?`<span class="sel">${esc((SEL[f.selection]||SEL.any)[0])}</span>`:''}${f.standard?'<span class="qs">Qualifying standard</span>':''}${f.clubEntry?'<span class="ce">Club entry</span>':''}${focusOf(f).map(x=>`<span class="cft">Coach focus: ${esc(x.coach)}</span>`).join('')}</p>${groupTags(f)}</div>
 <div class="a">${ent?`<a class="btn pri" href="${esc(ent)}" target="_blank" rel="noopener">Enter</a>`:''}${inf&&inf!==ent?`<a class="btn" href="${esc(inf)}" target="_blank" rel="noopener">Info</a>`:''}</div>
-<details><summary>Details</summary><dl class="kv">${(f.focus||[]).map(x=>kv('Coach focus',x.text||x.coach)).join('')}${f.selection?kv('By selection',(SEL[f.selection]||SEL.any)[1]):''}${f.standard?kv('Qualifying standard','Athletes need to have met the entry standard for their event. Check the standards on the organiser\'s page before entering.'):''}${f.clubEntry?kv('Club entry','The club is organising entries for this event.'):''}${kv('Events / distances',f.events)}${kv('Fees',f.fees)}${kv('Entry status',f.entryStatus)}${kv('Entries close',f.closingDate&&fDY(f.closingDate))}${kv('Notes',f.notes)}</dl>${d?`<button class="btn" type="button" data-cal="${i}">Add to calendar</button>`:''}</details></article>`;
+<details><summary>Details</summary><dl class="kv">${focusOf(f).map(x=>kv('Coach focus',x.text||x.coach)).join('')}${f.selection?kv('By selection',(SEL[f.selection]||SEL.any)[1]):''}${f.standard?kv('Qualifying standard','Athletes need to have met the entry standard for their event. Check the standards on the organiser\'s page before entering.'):''}${f.clubEntry?kv('Club entry','The club is organising entries for this event.'):''}${kv('Events / distances',f.events)}${kv('Fees',f.fees)}${kv('Entry status',f.entryStatus)}${kv('Entries close',f.closingDate&&fDY(f.closingDate))}${kv('Notes',f.notes)}</dl>${d?`<button class="btn" type="button" data-cal="${i}">Add to calendar</button>`:''}</details></article>`;
 }
 
 function renderFocus(){
-  const s=fx.filter(f=>Array.isArray(f.focus)&&f.focus.length).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15)));
+  const s=fx.filter(f=>focusOf(f).length).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15)));
   $('#focus').hidden=!s.length;
   $('#fcards').innerHTML=s.map(f=>{const d=pd(f.date),n=d?dayDiff(today(),d):null,ent=safe(f.entryUrl),e=ent||safe(f.infoUrl);
     const big=n===null?'TBC':n===0?'Today':n,lab=n===null?'':n===0?'':n===1?'day to go':'days to go';
-    return `<article class="fc"><div class="coaches">${f.focus.map(x=>{const g=gInfo(x.group);return `<span class="coach">${esc(x.coach)}${g?`<small>${esc(g[1])} ${/\band\b|&|,|\//i.test(x.coach)?'coaches':'coach'}</small>`:''}</span>`}).join('')}</div><div class="num">${big}${lab?`<small>${lab}</small>`:''}</div>
+    return `<article class="fc"><div class="coaches">${focusOf(f).map(x=>{const g=gInfo(x.group);return `<span class="coach">${esc(x.coach)}${g?`<small>${esc(g[1])} ${x.many?'coaches':'coach'}</small>`:''}</span>`}).join('')}</div><div class="num">${big}${lab?`<small>${lab}</small>`:''}</div>
 <h3>${esc(tc(f.title))}</h3><p>${esc([fDY(f.date),f.venue].filter(Boolean).join(' · '))}</p>
-${f.focus.filter(x=>x.text).map(x=>`<p>${esc(x.text)}</p>`).join('')}
+${focusOf(f).flatMap(x=>x.texts).map(t=>`<p>${esc(t)}</p>`).join('')}
 <div class="act">${e?`<a class="btn" href="${esc(e)}" target="_blank" rel="noopener">${ent?'Enter':'Info'}</a>`:''}<button class="btn lt" type="button" data-goto="${esc(f.key||'')}">Details</button></div></article>`}).join('');
 }
 $('#fcards').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;ui.q='';ui.cat='';ui.dist='';ui.grp='';$('#q').value='';renderGroups();renderChips();renderList();const el=document.getElementById('f-'+b.dataset.goto);if(!el)return;const dt=el.querySelector('details');if(dt)dt.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
 let shown=[];
 function renderList(){
   const q=ui.q.trim().toLowerCase();
-  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&distOk(f)&&(!ui.grp||groupsOf(f).includes(ui.grp))&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level,...(f.focus||[]).map(x=>x.coach)].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
+  shown=fx.filter(f=>(!ui.cat||(f.category||'Other')===ui.cat)&&distOk(f)&&(!ui.grp||groupsOf(f).includes(ui.grp))&&(!q||[f.title,f.venue,f.ageGroups,f.events,f.category,f.level,...focusOf(f).map(x=>x.coach)].join(' ').toLowerCase().includes(q))).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15))||String(a.title).localeCompare(String(b.title)));
   if(!shown.length){$('#list').innerHTML=fx.length?'<p class="empty">No fixtures match your search.</p>':'<p class="empty">No fixtures are listed at the moment. Check back soon.</p>';return}
   let html='',cur=null,n=0;
   shown.forEach((f,i)=>{const d=pd(f.date),m=d?fmt(d,{month:'long',year:'numeric'}):'Date to Be Confirmed';if(m!==cur){cur=m;const c=shown.filter(x=>{const y=pd(x.date);return (y?fmt(y,{month:'long',year:'numeric'}):'Date to Be Confirmed')===m}).length;html+=`<h2 class="mo">${esc(m)} <span>${c}</span></h2>`}html+=row(f,i)});
@@ -318,6 +327,12 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',shown.map(f=>({Date
 try{ui.grp=localStorage.getItem('gydac-members-grp')||''}catch(e){}
 if(ui.grp&&!gInfo(ui.grp))ui.grp='';
 renderSoon();renderFocus();renderGroups();renderChips();renderList();
+// Coaches set their targets on /coaches; read them live so changes show without a rebuild.
+if(/^https?:$/.test(location.protocol)&&!meta.preview)fetch('/api/focus',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!d.ok||!Array.isArray(d.coaches))return;
+  const m={};d.coaches.forEach(c=>(Array.isArray(c.targets)?c.targets:[]).forEach(t=>{if(t&&t.key)(m[t.key]=m[t.key]||[]).push({coach:String(c.name||''),group:String(c.group||''),text:String(t.text||'')})}));
+  fx.forEach(f=>{f.focus=m[f.key]||null});renderFocus();renderList();
+}).catch(()=>{});
 }
 </script>
 </body>

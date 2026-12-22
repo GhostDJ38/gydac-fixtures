@@ -23,3 +23,19 @@ Live at https://gydac-fixtures.pages.dev (Cloudflare Pages).
 Cloudflare builds from this repository with no build command, serving the `site` folder
 (`wrangler.jsonc` sets this for Cloudflare Workers; for Cloudflare Pages set the build
 output directory to `site`).
+
+## Coaches' page
+
+`site/coaches/` lets coaches pick the competitions their athletes should target (shared coaches'
+password). Picks are stored in Cloudflare KV by `functions/api/focus.js` and read live by the
+members' page, so they show within about a minute.
+
+One-off Cloudflare set-up (Workers & Pages > gydac-fixtures):
+
+1. Storage & Databases > KV > Create a namespace, e.g. `gydac-coach-focus`.
+2. Settings > Bindings > Add > KV namespace: variable name `FOCUS`, the namespace above.
+3. Settings > Variables and Secrets > Add: type Secret, name `COACH_PASSWORD`, the coaches' password.
+4. Redeploy (Deployments > latest > Retry deployment) so the binding and secret take effect.
+
+Until then the members' page uses the focuses kept in the admin portal. On first use, those are
+copied into KV once (from `site/fixtures.json`).

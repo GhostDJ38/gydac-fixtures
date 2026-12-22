@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GYDAC Coaches – Target Competitions</title>
+<meta name="description" content="For GYDAC coaches: pick the competitions you want your athletes to target.">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+__BASECSS__
+<style>
+.top{background:var(--char);color:#fff}
+.brand{display:flex;align-items:center;gap:clamp(12px,2vw,20px)}
+.brand img{width:clamp(64px,11vw,100px);height:auto;flex:none}
+.top h1{font-size:clamp(34px,6vw,50px);color:var(--yel)}
+.top p{margin:.4em 0 0;opacity:.92}
+.top a{color:var(--yel)}
+.narrow{max-width:860px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,24px);margin-bottom:16px}
+h2{font-size:26px;margin-bottom:10px}
+label{display:block;font-weight:600;margin-bottom:12px}
+input[type=password],input[type=text],input[type=search],select,textarea{display:block;width:100%;margin-top:6px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:64px;resize:vertical}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:500}
+label.chk input{width:22px;height:22px;margin:0}
+.err{color:var(--hot);font-weight:600;margin:8px 0 0}
+.err:empty{display:none}
+.mut{color:var(--mut)}
+.note{background:light-dark(#fff8c4,#2a2805);border:1px solid light-dark(#e3d84a,#5a5514);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:12px}
+.who button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;min-height:64px}
+.who button:hover{border-color:var(--grn)}
+.who b{font-family:Righteous,system-ui,sans-serif;font-weight:400;font-size:22px;line-height:1.1}
+.who small{color:var(--mut);font-size:14px}
+.me{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--char);color:#fff;border-color:var(--char)}
+.me .nm{font-family:Righteous,system-ui,sans-serif;font-size:26px;color:var(--yel);line-height:1.1}
+.me select{width:auto;display:inline-block;margin:0;min-height:40px;background:#2e3436;color:#fff;border-color:#4a5154}
+.me .sp{flex:1}
+.me .btn{min-height:40px;background:transparent;color:#fff;border-color:#4a5154}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
+.tools input{flex:1 1 240px;margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--char);color:var(--yel)}
+.mo{font-size:22px;margin:18px 0 6px;padding-top:12px;border-top:3px solid var(--grn)}
+.mo span{font:600 15px Barlow,sans-serif;color:var(--mut)}
+.fx{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.fx.on{background:light-dark(#eef7e9,#16220f);margin-inline:-10px;padding-inline:10px;border-radius:10px;border-bottom-color:transparent;margin-bottom:4px}
+.fx .d{text-align:center;line-height:1.1}
+.fx .d .num{font-size:26px;display:block}
+.fx .d small{color:var(--mut);font-size:13px}
+.fx h3{font-size:17px}
+.fx p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.fx .cat{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);margin-right:8px}
+.fx .cat i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.fx .others{color:var(--ink);font-weight:600}
+.tg{min-width:118px}
+.tg[aria-pressed=true]{background:var(--char);border-color:var(--char);color:var(--yel)}
+.fx .msg{grid-column:2/-1;margin-top:6px}
+.fx .msg label{margin:0;font-weight:500;font-size:14px;color:var(--mut)}
+.fx .msg textarea{margin-top:4px}
+.empty{padding:24px 0;color:var(--mut)}
+.bar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--char);color:#fff;box-shadow:0 -4px 16px rgb(0 0 0/.18)}
+.bar .st{flex:1;min-width:180px}
+.bar .st b{color:var(--yel)}
+.bar .btn{min-width:150px}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.picks span{background:var(--char);color:var(--yel);border-radius:6px;padding:3px 9px;font-weight:600;font-size:14px}
+@media (max-width:600px){.fx{grid-template-columns:44px minmax(0,1fr)}.fx .tg{grid-column:2;justify-self:start;margin-top:6px}.fx .msg{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap narrow brand">
+    <img src="/logo.png" alt="Great Yarmouth & District Athletic Club badge" width="100" height="100">
+    <div><h1>GYDAC Coaches</h1><p>Pick the competitions you want your athletes to target. They show on the <a href="/" target="_blank" rel="noopener">members' page</a> under Coaches' Focus Competitions.</p></div>
+  </div>
+</header>
+
+<main class="band">
+<div class="wrap narrow">
+  <div class="note" id="notice" hidden></div>
+
+  <section class="card" id="s-in" hidden>
+    <h2>Sign In</h2>
+    <form id="f-in">
+      <label>Coaches' password<input type="password" id="pw" autocomplete="current-password" required></label>
+      <label class="chk"><input type="checkbox" id="rem" checked> Remember me on this device (untick on a shared computer)</label>
+      <button class="btn pri" type="submit" id="b-in">Sign in</button>
+      <p class="err" id="in-err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card" id="s-who" hidden>
+    <h2>Who Are You?</h2>
+    <div class="who" id="who"></div>
+    <button class="btn" type="button" id="b-new">I'm not on the list</button>
+    <form id="f-new" hidden style="margin-top:14px">
+      <label>Your name, as athletes and parents know you<input type="text" id="n-name" maxlength="40" autocomplete="name" required></label>
+      <label>Your training group<select id="n-grp" required></select></label>
+      <button class="btn pri" type="submit">Continue</button>
+    </form>
+    <p class="err" id="who-err" role="alert"></p>
+  </section>
+
+  <section id="s-pick" hidden>
+    <div class="card me">
+      <div><div class="nm" id="me-name"></div></div>
+      <label style="margin:0;font-weight:500">Group <select id="me-grp" aria-label="Your training group"></select></label>
+      <span class="sp"></span>
+      <button class="btn" type="button" id="b-switch">Not you?</button>
+      <button class="btn" type="button" id="b-out">Sign out</button>
+    </div>
+    <h2>Your Target Competitions</h2>
+    <p class="mut" style="margin-top:0">Tap <b>Target</b> on each competition you want your athletes to aim for, add a short message if you like, then <b>Save</b>. Leave the message blank and the page writes a simple one for you.</p>
+    <div class="picks" id="picks"></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Which competitions to show">
+        <button type="button" data-show="mine" aria-pressed="true" id="sh-mine">For my group</button>
+        <button type="button" data-show="all" aria-pressed="false">All</button>
+        <button type="button" data-show="picked" aria-pressed="false">My targets</button>
+      </div>
+      <input type="search" id="q" placeholder="Search competitions or venues…" aria-label="Search competitions">
+    </div>
+    <div id="list"></div>
+  </section>
+</div>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="st" id="st" aria-live="polite"></div>
+  <button class="btn pri" type="button" id="b-save">Save</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+__SHARED__
+const API='/api/focus';
+const S={pw:'',coaches:[],me:null,targets:new Map(),show:'mine',q:'',dirty:false,saving:false};
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const isPast=f=>{const e=pd(f.endDate)||pd(f.date);return e?e<today():false};
+const glabel=k=>{const g=gInfo(k);return g?g[1]:''};
+const glow=k=>glabel(k).split(' ').map(w=>/^U\d/.test(w)||w==='&'?w:w.toLowerCase()).join(' ');
+const defText=()=>{const g=glow(S.me.group);return `${S.me.name}, our ${g?g+' ':''}coach, is targeting this competition.`};
+let fixtures=[];
+
+function show(id){['#s-in','#s-who','#s-pick'].forEach(s=>$(s).hidden=s!==id);$('#bar').hidden=id!=='#s-pick'}
+function notice(msg){$('#notice').textContent=msg||'';$('#notice').hidden=!msg}
+
+async function api(body){
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:S.pw,...body})});
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok||!d||!d.ok){const e=new Error((d&&d.error)||(r.status===404?"The coaches' page isn't switched on yet.":'Something went wrong. Please try again.'));e.status=r.status;throw e}
+  return d;
+}
+
+async function loadFixtures(){
+  try{const r=await fetch('/fixtures.json',{cache:'no-store'});const d=await r.json();fixtures=(d.fixtures||[]).filter(f=>f&&f.key&&f.title&&!isPast(f))}catch(e){fixtures=[]}
+}
+
+async function signIn(pw,remember){
+  S.pw=pw;$('#in-err').textContent='';$('#b-in').disabled=true;
+  try{
+    const d=await api({action:'check'});
+    S.coaches=d.coaches||[];store.set('gydac-coach-pw',remember?pw:'');
+    if(S.me){renderList();status();show('#s-pick');return}
+    const id=store.get('gydac-coach-id'),me=S.coaches.find(c=>c.id===id);
+    if(me)pick(me);else{renderWho();show('#s-who')}
+  }catch(e){
+    S.pw='';store.set('gydac-coach-pw','');$('#in-err').textContent=e.message;show('#s-in');
+  }finally{$('#b-in').disabled=false}
+}
+
+function renderWho(){
+  $('#who').innerHTML=S.coaches.map(c=>`<button type="button" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><small>${esc(glabel(c.group)||'Coach')}${c.targets&&c.targets.length?` · ${c.targets.length} target${c.targets.length===1?'':'s'}`:''}</small></button>`).join('')||'<p class="mut">No coaches yet. Add yourself below.</p>';
+  $('#f-new').hidden=!!S.coaches.length;$('#who-err').textContent='';
+}
+const grpOpts=sel=>`<option value="">Choose…</option>`+GROUPS.map(([k,l])=>`<option value="${k}"${k===sel?' selected':''}>${esc(l)}</option>`).join('');
+
+function pick(c){
+  S.me={id:c.id,name:c.name,group:c.group||''};
+  S.targets=new Map((c.targets||[]).map(t=>[t.key,t.text||'']));
+  S.show=S.me.group?'mine':'all';S.q='';$('#q').value='';S.dirty=false;
+  store.set('gydac-coach-id',c.id);
+  $('#me-name').textContent=c.name;$('#me-grp').innerHTML=grpOpts(S.me.group);
+  renderList();status();show('#s-pick');
+}
+
+function othersOn(key){return S.coaches.filter(c=>c.id!==S.me.id&&(c.targets||[]).some(t=>t.key===key)).map(c=>c.name)}
+
+function renderList(){
+  document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.show===S.show)));
+  $('#sh-mine').hidden=!S.me.group;
+  const q=S.q.trim().toLowerCase();
+  const rows=fixtures.filter(f=>{
+    if(S.show==='picked'&&!S.targets.has(f.key))return false;
+    if(S.show==='mine'&&!S.targets.has(f.key)&&!groupsOf(f).includes(S.me.group))return false;
+    return !q||[f.title,f.venue,f.category,f.level,f.events].join(' ').toLowerCase().includes(q);
+  });
+  $('#picks').innerHTML=S.targets.size?[...S.targets.keys()].map(k=>{const f=fixtures.find(x=>x.key===k);return f?`<span>${esc(tc(f.title))}</span>`:''}).join(''):'';
+  if(!rows.length){$('#list').innerHTML=`<p class="empty">${S.show==='picked'?'No targets picked yet.':'No competitions match.'}</p>`;return}
+  let html='',cur='';
+  rows.forEach(f=>{
+    const d=pd(f.date),m=d?fmt(d,{month:'long',year:'numeric'}):'Date to Be Confirmed';
+    if(m!==cur){cur=m;html+=`<h3 class="mo">${esc(m)}</h3>`}
+    const on=S.targets.has(f.key),o=othersOn(f.key);
+    html+=`<article class="fx${on?' on':''}" data-key="${esc(f.key)}"><div class="d">${d?`<span class="num">${d.getDate()}</span><small>${esc(fmt(d,{weekday:'short',month:'short'}))}</small>`:'<small>TBC</small>'}</div>
+<div><h3>${esc(tc(f.title))}</h3><p>${f.category?`<span class="cat"><i style="--c:${catC(f.category)}"></i>${esc(f.category)}</span>`:''}${esc([f.venue,f.level].filter(Boolean).join(' · '))}</p>${o.length?`<p class="others">Also targeted by ${esc(o.join(', '))}</p>`:''}</div>
+<button class="btn tg" type="button" aria-pressed="${on}" data-tg>${on?'✓ Targeted':'Target'}</button>
+${on?`<div class="msg"><label>Message for athletes and parents (optional)<textarea maxlength="240" data-msg placeholder="${esc(defText())}">${esc(S.targets.get(f.key))}</textarea></label></div>`:''}</article>`;
+  });
+  $('#list').innerHTML=html;
+}
+
+function status(msg){
+  const n=S.targets.size;
+  $('#st').innerHTML=msg||`<b>${n}</b> target${n===1?'':'s'} picked${S.dirty?' · <b>not saved yet</b>':' · saved'}`;
+  $('#b-save').disabled=S.saving||!S.dirty;
+}
+const touch=()=>{S.dirty=true;status()};
+
+async function save(){
+  if(S.saving)return;S.saving=true;status('Saving…');
+  try{
+    const targets=[...S.targets].map(([key,text])=>({key,text:text.trim()||defText()}));
+    const d=await api({action:'save',coach:{name:S.me.name,group:S.me.group},targets});
+    S.coaches=d.coaches||S.coaches;S.dirty=false;S.saving=false;
+    if(d.coach){S.me.id=d.coach.id;store.set('gydac-coach-id',d.coach.id);S.targets=new Map(d.coach.targets.map(t=>[t.key,t.text]))}
+    renderList();status(`Saved. The members' page will show this within a minute or so.`);
+  }catch(e){
+    S.saving=false;status(`<b>Not saved:</b> ${esc(e.message)}`);$('#b-save').disabled=false;
+    if(e.status===401){S.pw='';store.set('gydac-coach-pw','');$('#in-err').textContent='Please sign in again. Your picks are still on screen until you leave the page.';show('#s-in')}
+  }
+}
+
+$('#f-in').addEventListener('submit',e=>{e.preventDefault();signIn($('#pw').value,$('#rem').checked)});
+$('#who').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const c=S.coaches.find(x=>x.id===b.dataset.id);if(c)pick(c)});
+$('#b-new').addEventListener('click',()=>{$('#f-new').hidden=false;$('#n-name').focus()});
+$('#f-new').addEventListener('submit',e=>{e.preventDefault();const name=$('#n-name').value.trim().replace(/\s+/g,' ');if(!name)return;const id=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');const ex=S.coaches.find(c=>c.id===id);if(ex){pick(ex);return}pick({id,name,group:$('#n-grp').value,targets:[]});S.dirty=true;status()});
+$('#me-grp').addEventListener('change',e=>{S.me.group=e.target.value;if(S.show==='mine'&&!S.me.group)S.show='all';renderList();touch()});
+$('#b-switch').addEventListener('click',()=>{if(S.dirty&&!confirm('You have picks that are not saved. Switch coach anyway?'))return;store.set('gydac-coach-id','');S.me=null;S.dirty=false;renderWho();show('#s-who')});
+$('#b-out').addEventListener('click',()=>{if(S.dirty&&!confirm('You have picks that are not saved. Sign out anyway?'))return;store.set('gydac-coach-pw','');store.set('gydac-coach-id','');S.pw='';S.me=null;S.dirty=false;$('#pw').value='';show('#s-in')});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;S.show=b.dataset.show;renderList()});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;renderList()},150)});
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tg]');if(!b)return;const key=b.closest('[data-key]').dataset.key;
+  if(S.targets.has(key))S.targets.delete(key);else S.targets.set(key,'');
+  renderList();touch();
+  const row=document.querySelector(`[data-key="${CSS.escape(key)}"]`);if(row){const t=row.querySelector('[data-msg]');(t||row.querySelector('[data-tg]')).focus({preventScroll:true})}
+});
+$('#list').addEventListener('input',e=>{const t=e.target.closest('[data-msg]');if(!t)return;S.targets.set(t.closest('[data-key]').dataset.key,t.value);touch()});
+$('#b-save').addEventListener('click',save);
+addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
+$('#n-grp').innerHTML=grpOpts('');
+
+(async()=>{
+  await loadFixtures();
+  if(!fixtures.length)notice("The competitions list couldn't be loaded. Please refresh the page.");
+  const pw=store.get('gydac-coach-pw');
+  if(pw)signIn(pw,true);else show('#s-in');
+})();
+}
+</script>
+</body>
+</html>
