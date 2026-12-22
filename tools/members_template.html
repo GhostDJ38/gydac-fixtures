@@ -63,6 +63,31 @@ a{color:inherit}button,input{font:inherit;font-size:16px;color:inherit}
 </section>
 
 <style>
+#focus h2{font-size:26px;margin-bottom:4px}
+#focus .lede{margin:0 0 14px;color:var(--mut)}
+.fcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.fc{color:#10200a;border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:5px;box-shadow:0 1px 0 rgb(0 0 0/.08),0 4px 12px rgb(0 0 0/.1);background:radial-gradient(circle at 10px 10px,rgb(16 32 10/.35) 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) 10px,rgb(16 32 10/.35) 3px,transparent 4px),radial-gradient(circle at 10px calc(100% - 10px),rgb(16 32 10/.35) 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),rgb(16 32 10/.35) 3px,transparent 4px),#7cc562}
+.fc .num{font-size:38px}
+.fc .num small{font:600 16px Barlow,sans-serif;margin-left:6px}
+.fc h3{font-size:18px;font-weight:700}
+.fc p{margin:0;font-size:14px}
+.fc .who{font-weight:700;font-size:15px;margin-top:2px}
+.fc .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.fc .btn{min-height:40px;padding:0 14px;background:#10200a;border-color:#10200a;color:#fff}
+.fc .btn.lt{background:transparent;color:#10200a;border-color:rgb(16 32 10/.45)}
+.cft{background:#7cc562;color:#10200a;border-radius:4px;padding:0 6px;font-weight:700}
+.fx.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,40%{background:light-dark(#e4f2dd,#1d2d16)}100%{background:transparent}}
+</style>
+<section id="focus" class="band" hidden>
+  <div class="wrap">
+    <h2>Coaches' Focus Competitions</h2>
+    <p class="lede">Competitions our coaches want their training groups to aim for. Not sure if it's for you? Ask your coach.</p>
+    <div class="fcs" id="fcards"></div>
+  </div>
+</section>
+
+<style>
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
 #q{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 8px}
@@ -248,12 +273,23 @@ function row(f,i){
   if(n!==null)cl=n<0?`<span class="cl gone">Entries closed ${esc(fD(f.closingDate))}</span>`:`<span class="cl ${n<=7?'hot':n<=SOON?'warn':''}">Entries close ${esc(fD(f.closingDate))} · ${n===0?'today':n===1?'tomorrow':n+' days'}</span>`;
   if(f.entryStatus&&(n===null||n<0))cl+=`<span class="es">${esc(f.entryStatus)}</span>`;
   const where=[f.endDate&&f.endDate!==f.date?'to '+fD(f.endDate):'',f.venue,f.time,f.ageGroups].filter(Boolean).map(esc).join(' · ');
-  return `<article class="fx"><div class="d">${d?`<b>${d.getDate()}</b><span>${esc(fmt(d,{weekday:'short'}))} ${esc(fmt(d,{month:'short'}))}</span>`:'<b>?</b><span>Date tbc</span>'}</div>
-<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.selection?`<span class="sel">${esc((SEL[f.selection]||SEL.any)[0])}</span>`:''}${f.standard?'<span class="qs">Qualifying standard</span>':''}${f.clubEntry?'<span class="ce">Club entry</span>':''}</p>${groupTags(f)}</div>
+  return `<article class="fx" id="f-${esc(f.key||'')}"><div class="d">${d?`<b>${d.getDate()}</b><span>${esc(fmt(d,{weekday:'short'}))} ${esc(fmt(d,{month:'short'}))}</span>`:'<b>?</b><span>Date tbc</span>'}</div>
+<div><h3>${esc(tc(f.title))}</h3>${where?`<p class="meta">${where}</p>`:''}<p class="tags"><span class="cat" style="--c:${catC(f.category)}">${esc(f.category||'Other')}</span>${f.level?`<span class="lv">${esc(f.level)}</span>`:''}${cl}${f.selection?`<span class="sel">${esc((SEL[f.selection]||SEL.any)[0])}</span>`:''}${f.standard?'<span class="qs">Qualifying standard</span>':''}${f.clubEntry?'<span class="ce">Club entry</span>':''}${(f.focus||[]).map(x=>`<span class="cft">Coach focus: ${esc(x.coach)}</span>`).join('')}</p>${groupTags(f)}</div>
 <div class="a">${ent?`<a class="btn pri" href="${esc(ent)}" target="_blank" rel="noopener">Enter</a>`:''}${inf&&inf!==ent?`<a class="btn" href="${esc(inf)}" target="_blank" rel="noopener">Info</a>`:''}</div>
-<details><summary>Details</summary><dl class="kv">${f.selection?kv('By selection',(SEL[f.selection]||SEL.any)[1]):''}${f.standard?kv('Qualifying standard','Athletes need to have met the entry standard for their event. Check the standards on the organiser\'s page before entering.'):''}${f.clubEntry?kv('Club entry','The club is organising entries for this event.'):''}${kv('Events / distances',f.events)}${kv('Fees',f.fees)}${kv('Entry status',f.entryStatus)}${kv('Entries close',f.closingDate&&fDY(f.closingDate))}${kv('Notes',f.notes)}</dl>${d?`<button class="btn" type="button" data-cal="${i}">Add to calendar</button>`:''}</details></article>`;
+<details><summary>Details</summary><dl class="kv">${(f.focus||[]).map(x=>kv('Coach focus',x.text||x.coach)).join('')}${f.selection?kv('By selection',(SEL[f.selection]||SEL.any)[1]):''}${f.standard?kv('Qualifying standard','Athletes need to have met the entry standard for their event. Check the standards on the organiser\'s page before entering.'):''}${f.clubEntry?kv('Club entry','The club is organising entries for this event.'):''}${kv('Events / distances',f.events)}${kv('Fees',f.fees)}${kv('Entry status',f.entryStatus)}${kv('Entries close',f.closingDate&&fDY(f.closingDate))}${kv('Notes',f.notes)}</dl>${d?`<button class="btn" type="button" data-cal="${i}">Add to calendar</button>`:''}</details></article>`;
 }
 
+function renderFocus(){
+  const s=fx.filter(f=>Array.isArray(f.focus)&&f.focus.length).sort((a,b)=>((pd(a.date)||8.64e15)-(pd(b.date)||8.64e15)));
+  $('#focus').hidden=!s.length;
+  $('#fcards').innerHTML=s.map(f=>{const d=pd(f.date),n=d?dayDiff(today(),d):null,ent=safe(f.entryUrl),e=ent||safe(f.infoUrl);
+    const big=n===null?'TBC':n===0?'Today':n,lab=n===null?'':n===0?'':n===1?'day to go':'days to go';
+    return `<article class="fc"><div class="num">${big}${lab?`<small>${lab}</small>`:''}</div>
+<h3>${esc(tc(f.title))}</h3><p>${esc([fDY(f.date),f.venue].filter(Boolean).join(' · '))}</p>
+${f.focus.map(x=>{const g=gInfo(x.group);return `<p class="who">${esc(x.coach)}${g?' · '+esc(g[1]):''}</p>${x.text?`<p>${esc(x.text)}</p>`:''}`}).join('')}
+<div class="act">${e?`<a class="btn" href="${esc(e)}" target="_blank" rel="noopener">${ent?'Enter':'Info'}</a>`:''}<button class="btn lt" type="button" data-goto="${esc(f.key||'')}">Details</button></div></article>`}).join('');
+}
+$('#fcards').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;ui.q='';ui.cat='';ui.dist='';ui.grp='';$('#q').value='';renderGroups();renderChips();renderList();const el=document.getElementById('f-'+b.dataset.goto);if(!el)return;const dt=el.querySelector('details');if(dt)dt.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
 let shown=[];
 function renderList(){
   const q=ui.q.trim().toLowerCase();
@@ -279,7 +315,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',shown.map(f=>({Date
 
 try{ui.grp=localStorage.getItem('gydac-members-grp')||''}catch(e){}
 if(ui.grp&&!gInfo(ui.grp))ui.grp='';
-renderSoon();renderGroups();renderChips();renderList();
+renderSoon();renderFocus();renderGroups();renderChips();renderList();
 }
 </script>
 </body>

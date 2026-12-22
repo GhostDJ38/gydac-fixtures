@@ -12,7 +12,7 @@ Usage:
   python3 tools/build_members.py data/fixtures.jsonl            # live page
   python3 tools/build_members.py data/fixtures.jsonl --preview  # every fixture except "Not for us"
 """
-import json, sys, datetime, pathlib
+import json, re, sys, datetime, pathlib
 from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -34,6 +34,8 @@ def load(path):
             obj = json.loads(line)
             data = obj.get("data") if isinstance(obj.get("data"), dict) else obj
             if isinstance(data, dict):
+                data = dict(data)
+                data["_key"] = str(obj.get("id") or "")
                 rows.append(data)
     return rows
 
@@ -57,6 +59,9 @@ def main():
         if end and end < today:
             continue
         item = {k: str(f[k]).strip() for k in PUBLIC if isinstance(f.get(k), str) and f[k].strip()}
+        item["key"] = re.sub(r"[^a-z0-9-]", "", f.get("_key", "").lower())
+        if isinstance(f.get("focus"), list):
+            item["focus"] = [{k: str(x.get(k, "")).strip() for k in ("coach", "group", "text")} for x in f["focus"] if isinstance(x, dict) and str(x.get("coach", "")).strip()]
         if isinstance(f.get("groups"), list):
             item["groups"] = [str(g) for g in f["groups"]]
         if not item.get("title"):
